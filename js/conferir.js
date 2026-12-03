@@ -1,6 +1,6 @@
 // Conferência de cartela: foto → OCR (Tesseract.js, no próprio aparelho) → revisão → resultado ao vivo.
 import { ouvir } from './estado.js';
-import { validarNumero, extrairNumeros, conferir } from './logica.js';
+import { validarNumero, extrairNumeros, conferir, limiarOtsu } from './logica.js';
 import { mostrarAvisoDeModo } from './comum.js';
 
 const TESSERACT_URL = 'https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/tesseract.esm.min.js';
@@ -13,6 +13,15 @@ const passos = {
 let cartela = [];        // números da cartela (após revisão)
 let sorteados = [];
 let worker = null;
+let urlFoto = null;      // foto atual, mostrada também na revisão
+
+function trocarFoto(url) {
+  if (urlFoto) URL.revokeObjectURL(urlFoto);
+  urlFoto = url;
+  $('previa').src = url || '';
+  $('previaRevisao').src = url || '';
+  $('previaRevisao').hidden = !url;
+}
 
 function mostrarPasso(nome) {
   for (const [k, el] of Object.entries(passos)) el.hidden = k !== nome;
@@ -27,6 +36,7 @@ $('arquivo').addEventListener('change', async (e) => {
 });
 $('digitar').addEventListener('click', () => {
   cartela = [];
+  trocarFoto(null);
   $('infoLidos').textContent = 'Digite os números da cartela, um por vez.';
   mostrarRevisao();
 });
@@ -35,7 +45,7 @@ $('digitar').addEventListener('click', () => {
 async function lerFoto(arquivo) {
   mostrarPasso('lendo');
   const url = URL.createObjectURL(arquivo);
-  $('previa').src = url;
+  trocarFoto(url);
   $('progresso').value = 0;
   $('statusLeitura').textContent = 'Preparando leitor (na primeira vez baixa alguns MB)…';
 
@@ -55,8 +65,6 @@ async function lerFoto(arquivo) {
     cartela = [];
     $('infoLidos').textContent = 'A leitura falhou (sem internet na primeira vez?). Digite os números abaixo.';
     mostrarRevisao();
-  } finally {
-    URL.revokeObjectURL(url);
   }
 }
 
@@ -69,28 +77,32 @@ function carregarImagem(url) {
   });
 }
 
-/** Redimensiona, converte para tons de cinza e estica o contraste. */
+/**
+ * Prepara a foto para o OCR: ajusta o tamanho para ~2000 px (amplia fotos pequenas),
+ * converte para tons de cinza e binariza (preto e branco) com o limiar de Otsu.
+ * Nos testes com a cartela de exemplo, a binarização foi o que mais melhorou a leitura.
+ */
 function preprocessar(img) {
-  const MAIOR = 1600;
-  const escala = Math.min(1, MAIOR / Math.max(img.naturalWidth, img.naturalHeight));
+  const ALVO = 2000;
+  const escala = ALVO / Math.max(img.naturalWidth, img.naturalHeight);
   const c = document.createElement('canvas');
   c.width = Math.round(img.naturalWidth * escala);
   c.height = Math.round(img.naturalHeight * escala);
   const ctx = c.getContext('2d', { willReadFrequently: true });
+  ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(img, 0, 0, c.width, c.height);
 
   const dados = ctx.getImageData(0, 0, c.width, c.height);
   const p = dados.data;
-  let min = 255, max = 0;
+  const histograma = new Array(256).fill(0);
   for (let i = 0; i < p.length; i += 4) {
-    const cinza = 0.299 * p[i] + 0.587 * p[i + 1] + 0.114 * p[i + 2];
+    const cinza = Math.round(0.299 * p[i] + 0.587 * p[i + 1] + 0.114 * p[i + 2]);
     p[i] = cinza;
-    if (cinza < min) min = cinza;
-    if (cinza > max) max = cinza;
+    histograma[cinza]++;
   }
-  const faixa = Math.max(1, max - min);
+  const limiar = limiarOtsu(histograma);
   for (let i = 0; i < p.length; i += 4) {
-    const v = ((p[i] - min) / faixa) * 255;
+    const v = p[i] > limiar ? 255 : 0;
     p[i] = p[i + 1] = p[i + 2] = v;
   }
   ctx.putImageData(dados, 0, 0);

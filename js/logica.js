@@ -82,3 +82,22 @@ export function conferir(cartela, sorteados) {
   const falta = cartela.filter((n) => !s.has(n));
   return { saiu, falta, completa: cartela.length > 0 && falta.length === 0 };
 }
+
+/** Limiar de Otsu (0–255) para binarizar uma imagem a partir do histograma de 256 tons. */
+export function limiarOtsu(histograma) {
+  let total = 0, soma = 0;
+  for (let t = 0; t < 256; t++) { total += histograma[t]; soma += t * histograma[t]; }
+  let somaFundo = 0, pesoFundo = 0, melhor = -1, limiar = 128;
+  for (let t = 0; t < 256; t++) {
+    pesoFundo += histograma[t];
+    if (!pesoFundo) continue;
+    const pesoFrente = total - pesoFundo;
+    if (!pesoFrente) break;
+    somaFundo += t * histograma[t];
+    const mediaFundo = somaFundo / pesoFundo;
+    const mediaFrente = (soma - somaFundo) / pesoFrente;
+    const variancia = pesoFundo * pesoFrente * (mediaFundo - mediaFrente) ** 2;
+    if (variancia > melhor) { melhor = variancia; limiar = t; }
+  }
+  return limiar;
+}

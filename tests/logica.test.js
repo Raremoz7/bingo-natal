@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   validarNumero, normalizarLista, adicionar, remover, desfazer,
-  diferenca, ultimos, extrairNumeros, conferir,
+  diferenca, ultimos, extrairNumeros, conferir, limiarOtsu,
 } from '../js/logica.js';
 
 test('validarNumero aceita 1..100', () => {
@@ -64,4 +64,12 @@ test('conferir', () => {
   assert.deepEqual(conferir([1, 2, 3], [3, 1, 50]), { saiu: [1, 3], falta: [2], completa: false });
   assert.equal(conferir([1, 2], [1, 2]).completa, true);
   assert.equal(conferir([], [1]).completa, false);
+});
+
+test('limiarOtsu separa dois grupos de tons', () => {
+  const h = new Array(256).fill(0);
+  h[30] = 500;   // tinta
+  h[220] = 1500; // papel
+  const t = limiarOtsu(h);
+  assert.ok(t >= 30 && t < 220, `limiar ${t}`);
 });
