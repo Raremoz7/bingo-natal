@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bingo de Natal da Família</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@600;800;900&display=swap">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/tabuleiro.css">
+  <link rel="stylesheet" href="css/tv.css">
+</head>
+<body class="tv">
+  <canvas id="neve" aria-hidden="true"></canvas>
+
+  <header class="tv-topo">
+    <h1>🎄 Bingo de Natal da Família 🎄</h1>
+    <span id="conexao" class="conexao" hidden>Sem conexão</span>
+  </header>
+
+  <main class="tv-corpo">
+    <div id="tabuleiro" class="tv-tabuleiro" aria-label="Tabuleiro de 1 a 100"></div>
+
+    <aside class="tv-lateral" aria-live="polite">
+      <h2>Últimos números</h2>
+      <ol id="ultimos" class="ultimos"></ol>
+      <p id="semNumeros" class="vazio">Nenhum número ainda</p>
+    </aside>
+  </main>
+
+  <div id="destaque" class="destaque" hidden>
+    <div class="destaque-fundo"></div>
+    <div class="destaque-legenda">Saiu o número</div>
+    <div class="pedra-voando" id="pedraVoando"><span id="numeroGigante"></span></div>
+  </div>
+
+  <div id="faixa" class="faixa" hidden></div>
+
+  <button id="telaCheia" class="botao-tela-cheia" type="button" title="Tela cheia">⛶</button>
+
+  <script type="module" src="js/tv.js"></script>
+</body>
+</html>

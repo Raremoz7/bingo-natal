@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0d2b1d">
+  <title>Controle · Bingo de Natal</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎅</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@600;800;900&display=swap">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/tabuleiro.css">
+  <link rel="stylesheet" href="css/celular.css">
+</head>
+<body class="celular">
+  <header class="cel-topo">
+    <h1>🎅 Controle do Bingo</h1>
+    <span id="conexao" class="conexao">…</span>
+  </header>
+
+  <form id="formMarcar" class="marcar" autocomplete="off">
+    <label for="campoNumero" class="sr">Número sorteado</label>
+    <input id="campoNumero" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3"
+           placeholder="Nº" enterkeyhint="done">
+    <button type="submit" class="botao primario">Marcar</button>
+  </form>
+  <p id="mensagem" class="mensagem" role="status" aria-live="polite"></p>
+
+  <div class="resumo">
+    <span>Último: <strong id="ultimo">—</strong></span>
+    <span><strong id="contagem">0</strong> sorteados</span>
+  </div>
+
+  <div id="tabuleiro" aria-label="Toque para marcar ou desmarcar"></div>
+
+  <div class="acoes">
+    <button id="desfazer" type="button" class="botao" disabled>↩ Desfazer último</button>
+    <a href="conferir.html" id="linkConferir" class="botao">🔎 Conferir cartela</a>
+    <button id="novaRodada" type="button" class="botao perigo">🔄 Nova rodada</button>
+  </div>
+
+  <script type="module" src="js/controle.js"></script>
+</body>
+</html>

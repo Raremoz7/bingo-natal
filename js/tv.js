@@ -1,0 +1,220 @@
+// Tela pública (TV): só lê o estado e anima cada número novo.
+import { ouvir } from './estado.js';
+import { diferenca, ultimos } from './logica.js';
+import { criarTabuleiro } from './tabuleiro.js';
+import { mostrarAvisoDeModo, ligarIndicadorDeConexao, esperar } from './comum.js';
+
+const movimentoReduzido = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Durações (ms). A URL aceita ?rapido=1 para testes automatizados.
+const RAPIDO = new URLSearchParams(location.search).has('rapido');
+const T = RAPIDO
+  ? { entrada: 60, exibicao: 100, voo: 80, faixa: 150 }
+  : { entrada: 600, exibicao: 3400, voo: 900, faixa: 2200 };
+
+const tabuleiro = criarTabuleiro(document.getElementById('tabuleiro'));
+const listaUltimos = document.getElementById('ultimos');
+const destaque = document.getElementById('destaque');
+const fundo = destaque.querySelector('.destaque-fundo');
+const legenda = destaque.querySelector('.destaque-legenda');
+const pedraVoando = document.getElementById('pedraVoando');
+const numeroGigante = document.getElementById('numeroGigante');
+const faixa = document.getElementById('faixa');
+
+let estado = null;            // último estado recebido { sorteados, rodada }
+const fila = [];              // números esperando animação
+const pendentes = new Set();  // números já sorteados mas ainda sem pedra (na fila ou animando)
+let animando = false;
+let geracao = 0;              // muda a cada nova rodada para abortar animações em curso
+
+function desenhar() {
+  if (!estado) return;
+  tabuleiro.atualizar(estado.sorteados, pendentes);
+  const visiveis = estado.sorteados.filter((n) => !pendentes.has(n));
+  const ult = ultimos(visiveis, 5);
+  document.getElementById('semNumeros').hidden = ult.length > 0;
+  listaUltimos.innerHTML = ult.length
+    ? ult.map((n) => `<li>${n}</li>`).join('')
+    : '';
+}
+
+ouvir((novo) => {
+  const anterior = estado;
+  estado = novo;
+
+  if (!anterior) { desenhar(); document.body.dataset.ocioso = 'sim'; return; } // 1º carregamento: sem animação
+
+  if (novo.rodada !== anterior.rodada) {
+    fila.length = 0;
+    pendentes.clear();
+    abortarAnimacao();
+    mostrarFaixa('Nova rodada! 🎅');
+    desenhar();
+    return;
+  }
+
+  const { adicionados, removidos } = diferenca(anterior.sorteados, novo.sorteados);
+  for (const n of removidos) {
+    pendentes.delete(n);
+    const i = fila.indexOf(n);
+    if (i >= 0) fila.splice(i, 1);
+  }
+  for (const n of adicionados) {
+    pendentes.add(n);
+    fila.push(n);
+  }
+  if (adicionados.length) delete document.body.dataset.ocioso;
+  desenhar();
+  processarFila();
+});
+
+async function processarFila() {
+  if (animando) return;
+  animando = true;
+  while (fila.length) {
+    const n = fila.shift();
+    if (!estado.sorteados.includes(n)) { pendentes.delete(n); continue; }
+    await animarNumero(n);
+    pendentes.delete(n);
+    desenhar();
+    if (estado.sorteados.includes(n)) tabuleiro.destacar(n);
+  }
+  animando = false;
+  document.body.dataset.ocioso = 'sim';
+}
+
+function abortarAnimacao() {
+  geracao++;
+  destaque.hidden = true;
+  [pedraVoando, fundo, legenda, numeroGigante].forEach((el) => el.getAnimations().forEach((a) => a.cancel()));
+}
+
+async function animarNumero(n) {
+  const minha = geracao;
+  const abortada = () => minha !== geracao;
+  try {
+    await animarNumeroEtapas(n, abortada);
+  } catch {
+    // animação cancelada (nova rodada): nada a fazer
+  }
+}
+
+async function animarNumeroEtapas(n, abortada) {
+  delete document.body.dataset.ocioso;
+  numeroGigante.textContent = n;
+  destaque.hidden = false;
+
+  if (movimentoReduzido) {
+    await esperar(T.exibicao);
+    destaque.hidden = true;
+    return;
+  }
+
+  // 1) entrada: o número aparece gigante no centro
+  const opcoes = { duration: T.entrada, fill: 'forwards', easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)' };
+  fundo.animate([{ opacity: 0 }, { opacity: 1 }], { duration: T.entrada, fill: 'forwards' });
+  legenda.animate([{ opacity: 0, transform: 'translateY(-3vh)' }, { opacity: 1, transform: 'none' }], opcoes);
+  numeroGigante.animate([{ opacity: 1 }], { duration: 1, fill: 'forwards' });
+  await pedraVoando.animate(
+    [{ transform: 'scale(0) rotate(-200deg)' }, { transform: 'scale(1) rotate(0deg)' }],
+    opcoes,
+  ).finished;
+
+  // 2) exibição
+  await esperar(T.exibicao);
+  if (abortada()) return;
+
+  // 3) encolhe e voa até o furo
+  const alvo = tabuleiro.posicaoDoFuro(n);
+  const origem = pedraVoando.getBoundingClientRect();
+  const dx = alvo.left + alvo.width / 2 - (origem.left + origem.width / 2);
+  const dy = alvo.top + alvo.height / 2 - (origem.top + origem.height / 2);
+  const escala = (alvo.width * 0.92) / origem.width;
+
+  const voo = { duration: T.voo, fill: 'forwards', easing: 'cubic-bezier(0.55, 0, 0.35, 1)' };
+  fundo.animate([{ opacity: 1 }, { opacity: 0 }], voo);
+  legenda.animate([{ opacity: 1 }, { opacity: 0 }], { ...voo, duration: T.voo / 3 });
+  numeroGigante.animate([{ opacity: 1 }, { opacity: 0 }], { ...voo, duration: T.voo / 2 });
+  await pedraVoando.animate(
+    [
+      { transform: 'translate(0, 0) scale(1)' },
+      { transform: `translate(${dx * 0.5}px, ${dy * 0.5 - 60}px) scale(${Math.max(escala, 0.35)})`, offset: 0.55 },
+      { transform: `translate(${dx}px, ${dy}px) scale(${escala})` },
+    ],
+    voo,
+  ).finished;
+
+  if (abortada()) return;
+  destaque.hidden = true;
+  [pedraVoando, fundo, legenda, numeroGigante].forEach((el) => el.getAnimations().forEach((a) => a.cancel()));
+}
+
+async function mostrarFaixa(texto) {
+  faixa.textContent = texto;
+  faixa.hidden = false;
+  if (!movimentoReduzido) {
+    faixa.animate([{ transform: 'scaleY(0)', opacity: 0 }, { transform: 'scaleY(1)', opacity: 1 }], {
+      duration: 300, easing: 'ease-out',
+    });
+  }
+  await esperar(T.faixa);
+  faixa.hidden = true;
+}
+
+// ---------- Neve ----------
+function iniciarNeve() {
+  if (movimentoReduzido) return;
+  const canvas = document.getElementById('neve');
+  const ctx = canvas.getContext('2d');
+  let flocos = [];
+  const redimensionar = () => {
+    canvas.width = innerWidth;
+    canvas.height = innerHeight;
+    flocos = Array.from({ length: 60 }, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: 1 + Math.random() * 2.5,
+      v: 0.3 + Math.random() * 0.8,
+      fase: Math.random() * Math.PI * 2,
+    }));
+  };
+  redimensionar();
+  addEventListener('resize', redimensionar);
+  const quadro = () => {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+    for (const f of flocos) {
+      f.y += f.v;
+      f.fase += 0.01;
+      f.x += Math.sin(f.fase) * 0.3;
+      if (f.y > canvas.height + 5) { f.y = -5; f.x = Math.random() * canvas.width; }
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    requestAnimationFrame(quadro);
+  };
+  requestAnimationFrame(quadro);
+}
+
+// ---------- Tela cheia e tela sempre ligada ----------
+let travaTela = null;
+async function manterTelaLigada() {
+  try {
+    if ('wakeLock' in navigator && document.visibilityState === 'visible') {
+      travaTela = await navigator.wakeLock.request('screen');
+    }
+  } catch { /* navegador não suporta ou negou: segue sem */ }
+}
+// A trava é liberada quando a aba fica oculta; pede de novo ao voltar.
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && (!travaTela || travaTela.released)) manterTelaLigada();
+});
+document.getElementById('telaCheia').addEventListener('click', async () => {
+  try { await document.documentElement.requestFullscreen(); } catch { /* ignora */ }
+  manterTelaLigada();
+});
+
+iniciarNeve();
+manterTelaLigada();
+mostrarAvisoDeModo();
+ligarIndicadorDeConexao(document.getElementById('conexao'));

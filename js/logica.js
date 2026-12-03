@@ -1,0 +1,84 @@
+// Funções puras do bingo: sem DOM, sem Firebase. Testadas em tests/logica.test.js.
+
+export const MIN = 1;
+export const MAX = 100;
+
+/** Valida um valor digitado. Retorna { ok, n } ou { ok: false, erro }. */
+export function validarNumero(valor) {
+  const texto = String(valor ?? '').trim();
+  if (!/^\d+$/.test(texto)) return { ok: false, erro: 'Digite um número de 1 a 100' };
+  const n = Number(texto);
+  if (n < MIN || n > MAX) return { ok: false, erro: 'O número precisa ser de 1 a 100' };
+  return { ok: true, n };
+}
+
+/** Normaliza o que vem do banco (pode ser null, array ou objeto com índices). */
+export function normalizarLista(valor) {
+  if (!valor) return [];
+  const arr = Array.isArray(valor) ? valor : Object.values(valor);
+  const vistos = new Set();
+  const saida = [];
+  for (const v of arr) {
+    const n = Number(v);
+    if (Number.isInteger(n) && n >= MIN && n <= MAX && !vistos.has(n)) {
+      vistos.add(n);
+      saida.push(n);
+    }
+  }
+  return saida;
+}
+
+export function adicionar(lista, n) {
+  return lista.includes(n) ? lista.slice() : [...lista, n];
+}
+
+export function remover(lista, n) {
+  return lista.filter((x) => x !== n);
+}
+
+export function desfazer(lista) {
+  return lista.slice(0, -1);
+}
+
+/** Compara duas listas de sorteados. Adicionados vêm na ordem da lista nova. */
+export function diferenca(antiga, nova) {
+  const a = new Set(antiga);
+  const b = new Set(nova);
+  return {
+    adicionados: nova.filter((n) => !a.has(n)),
+    removidos: antiga.filter((n) => !b.has(n)),
+  };
+}
+
+/** Últimos k números, do mais recente para o mais antigo. */
+export function ultimos(lista, k = 5) {
+  return lista.slice(-k).reverse();
+}
+
+/** Extrai inteiros únicos de 1 a 100 de um texto de OCR, na ordem em que aparecem. */
+export function extrairNumeros(texto) {
+  const achados = String(texto ?? '').match(/\d+/g) || [];
+  const vistos = new Set();
+  const saida = [];
+  for (const t of achados) {
+    // Valores acima de 100 costumam ser números grudados (ex.: "2842" → 28, 42).
+    const valor = Number(t);
+    const partes = valor <= MAX ? [t] : t.match(/\d{1,2}/g);
+    for (const p of partes) {
+      const n = Number(p);
+      if (n >= MIN && n <= MAX && !vistos.has(n)) {
+        vistos.add(n);
+        saida.push(n);
+      }
+    }
+  }
+  return saida;
+}
+
+/** Confere uma cartela contra os sorteados. */
+export function conferir(cartela, sorteados) {
+  const s = new Set(sorteados);
+  const saiu = cartela.filter((n) => s.has(n));
+  const falta = cartela.filter((n) => !s.has(n));
+  return { saiu, falta, completa: cartela.length > 0 && falta.length === 0 };
+}

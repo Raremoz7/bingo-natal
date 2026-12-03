@@ -1,0 +1,60 @@
+:root {
+  --verde-escuro: #0d2b1d;
+  --verde: #14402a;
+  --verde-placa: #1b4d33;
+  --dourado: #d4af37;
+  --dourado-claro: #f3d77a;
+  --vermelho: #c8102e;
+  --vermelho-claro: #ff5a5f;
+  --creme: #fdf6e3;
+  --texto: #fdf6e3;
+  --texto-suave: rgba(253, 246, 227, 0.7);
+  --ok: #2fbf71;
+  --erro: #ff5a5f;
+  --fonte-titulo: 'Mountains of Christmas', 'Georgia', serif;
+  --fonte: 'Nunito', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+  background: radial-gradient(ellipse at top, var(--verde) 0%, var(--verde-escuro) 70%) fixed;
+  color: var(--texto);
+  font-family: var(--fonte);
+}
+
+button { font-family: inherit; }
+
+.aviso-modo {
+  position: fixed;
+  left: 50%;
+  bottom: 8px;
+  transform: translateX(-50%);
+  background: rgba(0, 0, 0, 0.6);
+  color: var(--dourado-claro);
+  border: 1px solid var(--dourado);
+  border-radius: 999px;
+  padding: 4px 14px;
+  font-size: 13px;
+  z-index: 50;
+  pointer-events: none;
+}
+
+.conexao {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--texto-suave);
+}
+.conexao::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--ok);
+}
+.conexao.offline { color: var(--erro); }
+.conexao.offline::before { background: var(--erro); }

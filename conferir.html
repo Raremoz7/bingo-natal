@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0d2b1d">
+  <title>Conferir cartela · Bingo de Natal</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔎</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@600;800;900&display=swap">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/celular.css">
+</head>
+<body class="celular">
+  <header class="cel-topo">
+    <h1>🔎 Conferir cartela</h1>
+    <a id="voltar" href="controle.html">← Controle</a>
+  </header>
+
+  <!-- Passo 1: foto ou digitação -->
+  <section id="passoFoto" class="passo">
+    <h2>1. Foto da cartela</h2>
+    <p>Fotografe uma cartela por vez, de frente, com boa luz e sem cortar as bordas.</p>
+    <div class="linha-botoes">
+      <label class="botao primario" for="arquivo">📷 Tirar / escolher foto</label>
+      <button id="digitar" type="button" class="botao">⌨️ Digitar à mão</button>
+    </div>
+    <input id="arquivo" type="file" accept="image/*" capture="environment" hidden>
+  </section>
+
+  <!-- Passo 2: lendo -->
+  <section id="passoLendo" class="passo" hidden>
+    <h2>2. Lendo os números…</h2>
+    <img id="previa" class="previa" alt="Foto da cartela">
+    <p id="statusLeitura">Preparando leitor (na primeira vez baixa alguns MB)…</p>
+    <progress id="progresso" class="progresso" max="1" value="0"></progress>
+  </section>
+
+  <!-- Passo 3: revisão -->
+  <section id="passoRevisao" class="passo" hidden>
+    <h2>3. Confira os números lidos</h2>
+    <p id="infoLidos"></p>
+    <p>Toque em um número para corrigir, no × para remover, ou adicione os que faltaram.</p>
+    <ul id="fichasRevisao" class="fichas"></ul>
+    <form id="formAdicionar" class="adicionar" autocomplete="off">
+      <input id="campoAdicionar" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="Adicionar nº">
+      <button type="submit" class="botao">+ Adicionar</button>
+    </form>
+    <p id="msgRevisao" class="mensagem" role="status"></p>
+    <div class="linha-botoes">
+      <button id="botaoConferir" type="button" class="botao primario">✅ Conferir</button>
+    </div>
+  </section>
+
+  <!-- Passo 4: resultado -->
+  <section id="passoResultado" class="passo" hidden>
+    <h2>4. Resultado</h2>
+    <div id="veredito" class="veredito" role="status" aria-live="polite"></div>
+    <ul id="fichasResultado" class="fichas"></ul>
+    <p>Verde = já saiu · Vermelho = ainda não saiu. Atualiza sozinho se sair mais número.</p>
+    <div class="linha-botoes">
+      <button id="editar" type="button" class="botao">✏️ Editar números</button>
+      <button id="outra" type="button" class="botao primario">📷 Outra cartela</button>
+    </div>
+  </section>
+
+  <script type="module" src="js/conferir.js"></script>
+</body>
+</html>

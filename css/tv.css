@@ -1,0 +1,196 @@
+body.tv {
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+#neve {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.tv-topo {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 11vh;
+  min-height: 60px;
+}
+.tv-topo h1 {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: 6.2vh;
+  color: var(--dourado-claro);
+  text-shadow: 0 0.4vh 0 #6b4f12, 0 0 2vh rgba(243, 215, 122, 0.35);
+  letter-spacing: 0.05em;
+}
+.tv-topo .conexao {
+  position: absolute;
+  right: 2vw;
+  font-size: 2vh;
+}
+
+.tv-corpo {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2.5vw;
+  padding: 0 2vw 2vh;
+}
+
+/* Altura disponível ≈ 100vh - topo - margens; a placa tem proporção ≈ 1 : 1.09 */
+.tv-tabuleiro {
+  width: min(70vw, calc((100vh - 11vh - 4vh) / 1.09));
+}
+
+.tv-lateral {
+  width: min(22vw, 34vh);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2vh 1vw;
+  background: rgba(0, 0, 0, 0.22);
+  border: 2px solid rgba(212, 175, 55, 0.6);
+  border-radius: 2vh;
+}
+.tv-lateral h2 {
+  margin: 0 0 2vh;
+  font-size: 3vh;
+  font-weight: 800;
+  color: var(--dourado-claro);
+  text-align: center;
+}
+
+.ultimos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.6vh;
+}
+.ultimos li {
+  display: grid;
+  place-items: center;
+  width: 9vh;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  font-weight: 900;
+  font-size: 4vh;
+  color: #fff;
+  text-shadow: 0 0.3vh 0.4vh rgba(0, 0, 0, 0.6);
+  background:
+    radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.9) 0 7%, rgba(255, 255, 255, 0) 20%),
+    radial-gradient(circle, var(--vermelho-claro) 0%, var(--vermelho) 55%, #6b0716 100%);
+  box-shadow: 0 0.6vh 1.2vh rgba(0, 0, 0, 0.5);
+  opacity: 0.75;
+}
+.ultimos li:first-child {
+  width: 17vh;
+  font-size: 8vh;
+  opacity: 1;
+  border: 0.5vh solid var(--dourado-claro);
+  box-shadow: 0 0 3vh rgba(243, 215, 122, 0.55), 0 0.8vh 1.6vh rgba(0, 0, 0, 0.5);
+}
+.tv-lateral .vazio {
+  margin: 0;
+  color: var(--texto-suave);
+  font-size: 2.4vh;
+  text-align: center;
+}
+
+/* ---------- Destaque do número novo ---------- */
+.destaque {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+}
+.destaque-fundo {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, rgba(13, 43, 29, 0.85) 0%, rgba(0, 0, 0, 0.92) 100%);
+}
+.destaque-legenda {
+  position: absolute;
+  top: 9vh;
+  width: 100%;
+  text-align: center;
+  font-family: var(--fonte-titulo);
+  font-size: 7vh;
+  color: var(--dourado-claro);
+}
+.pedra-voando {
+  --tam: min(56vh, 56vw);
+  position: absolute;
+  left: calc(50vw - var(--tam) / 2);
+  top: calc(55vh - var(--tam) / 2);
+  width: var(--tam);
+  height: var(--tam);
+  display: grid;
+  place-items: center;
+  border: 1vh solid var(--dourado-claro);
+  will-change: transform;
+}
+.pedra-voando span {
+  font-weight: 900;
+  font-size: calc(var(--tam) * 0.45);
+  color: #fff;
+  text-shadow: 0 1vh 2vh rgba(0, 0, 0, 0.6);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Faixa "Nova rodada!" ---------- */
+.faixa {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 40vh;
+  z-index: 30;
+  padding: 3vh 0;
+  text-align: center;
+  font-family: var(--fonte-titulo);
+  font-size: 10vh;
+  color: var(--dourado-claro);
+  background: linear-gradient(90deg, transparent, var(--vermelho) 15%, var(--vermelho) 85%, transparent);
+  text-shadow: 0 0.5vh 0 #6b0716;
+}
+
+.botao-tela-cheia {
+  position: fixed;
+  right: 1.2vw;
+  bottom: 1.2vh;
+  z-index: 40;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(212, 175, 55, 0.5);
+  background: rgba(0, 0, 0, 0.35);
+  color: var(--dourado-claro);
+  font-size: 22px;
+  cursor: pointer;
+  opacity: 0.35;
+  transition: opacity 0.2s;
+}
+.botao-tela-cheia:hover { opacity: 1; }
+:fullscreen .botao-tela-cheia { display: none; }
+
+/* Telas em retrato (ex.: testando no celular): empilha */
+@media (max-aspect-ratio: 1/1) {
+  body.tv { height: auto; overflow: auto; }
+  .tv-corpo { flex-direction: column; align-items: center; }
+  .tv-tabuleiro { width: 94vw; }
+  .tv-lateral { width: 94vw; }
+  .ultimos { flex-direction: row; }
+}

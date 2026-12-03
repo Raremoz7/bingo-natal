@@ -1,0 +1,67 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  validarNumero, normalizarLista, adicionar, remover, desfazer,
+  diferenca, ultimos, extrairNumeros, conferir,
+} from '../js/logica.js';
+
+test('validarNumero aceita 1..100', () => {
+  assert.deepEqual(validarNumero('1'), { ok: true, n: 1 });
+  assert.deepEqual(validarNumero(' 100 '), { ok: true, n: 100 });
+  assert.deepEqual(validarNumero(47), { ok: true, n: 47 });
+});
+
+test('validarNumero rejeita fora do intervalo e texto', () => {
+  for (const v of ['0', '101', 'abc', '', '4.5', '-3', null, undefined]) {
+    assert.equal(validarNumero(v).ok, false, `deveria rejeitar ${v}`);
+  }
+});
+
+test('normalizarLista lida com null, objeto e lixo', () => {
+  assert.deepEqual(normalizarLista(null), []);
+  assert.deepEqual(normalizarLista({ 0: 5, 1: 9 }), [5, 9]);
+  assert.deepEqual(normalizarLista([5, 5, 0, 101, 'x', 7]), [5, 7]);
+});
+
+test('adicionar não duplica e não muta', () => {
+  const l = [1, 2];
+  assert.deepEqual(adicionar(l, 3), [1, 2, 3]);
+  assert.deepEqual(adicionar(l, 2), [1, 2]);
+  assert.deepEqual(l, [1, 2]);
+});
+
+test('remover e desfazer', () => {
+  assert.deepEqual(remover([1, 2, 3], 2), [1, 3]);
+  assert.deepEqual(remover([1], 9), [1]);
+  assert.deepEqual(desfazer([1, 2, 3]), [1, 2]);
+  assert.deepEqual(desfazer([]), []);
+});
+
+test('diferenca detecta adicionados em ordem e removidos', () => {
+  assert.deepEqual(diferenca([1, 2], [1, 2, 7, 3]), { adicionados: [7, 3], removidos: [] });
+  assert.deepEqual(diferenca([1, 2, 3], [1, 3]), { adicionados: [], removidos: [2] });
+  assert.deepEqual(diferenca([1, 2], []), { adicionados: [], removidos: [1, 2] });
+});
+
+test('ultimos devolve do mais recente ao mais antigo', () => {
+  assert.deepEqual(ultimos([1, 2, 3, 4, 5, 6, 7]), [7, 6, 5, 4, 3]);
+  assert.deepEqual(ultimos([9]), [9]);
+  assert.deepEqual(ultimos([]), []);
+});
+
+test('extrairNumeros ignora palavras e fora do intervalo', () => {
+  const texto = 'B I N G O\nTORNEIO\n9 28 42 48 65\n10 18 45 50 69\n13 20 BINGO 54 70\n0 200';
+  assert.deepEqual(extrairNumeros(texto), [9, 28, 42, 48, 65, 10, 18, 45, 50, 69, 13, 20, 54, 70]);
+});
+
+test('extrairNumeros separa números grudados e mantém 100', () => {
+  assert.deepEqual(extrairNumeros('2842 100 5'), [28, 42, 100, 5]);
+  assert.deepEqual(extrairNumeros('9 9 9'), [9]);
+  assert.deepEqual(extrairNumeros(''), []);
+});
+
+test('conferir', () => {
+  assert.deepEqual(conferir([1, 2, 3], [3, 1, 50]), { saiu: [1, 3], falta: [2], completa: false });
+  assert.equal(conferir([1, 2], [1, 2]).completa, true);
+  assert.equal(conferir([], [1]).completa, false);
+});
