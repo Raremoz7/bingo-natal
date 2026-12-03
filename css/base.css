@@ -99,13 +99,36 @@ button { font-family: inherit; }
 .conexao.offline { color: var(--erro); }
 .conexao.offline::before { background: var(--erro); box-shadow: 0 0 8px var(--erro); }
 
-/* Pedra rubi (usada no tabuleiro, nos últimos números e na animação) */
+/* Bola de madeira clara (como as bolas do globo): tom creme, veios curvos e sombreado esférico.
+   Usada no tabuleiro, no último número e na animação. */
 .pedra,
 .pedra-voando,
 .bola {
+  --madeira-clara: #f4e8d0;
+  --madeira: #e5d1aa;
+  --madeira-escura: #c4a679;
+  --veio: rgba(150, 108, 62, 0.22);
   border-radius: 50%;
   background:
-    radial-gradient(circle at 34% 28%, rgba(255, 255, 255, 0.85) 0, rgba(255, 255, 255, 0.25) 9%, rgba(255, 255, 255, 0) 24%),
-    radial-gradient(circle at 50% 120%, rgba(255, 120, 130, 0.45) 0, rgba(255, 120, 130, 0) 45%),
-    radial-gradient(circle at 45% 40%, var(--rubi-claro) 0%, var(--rubi) 52%, var(--rubi-escuro) 100%);
+    /* brilho */
+    radial-gradient(circle at 34% 26%, rgba(255, 255, 255, 0.75) 0, rgba(255, 255, 255, 0.2) 12%, rgba(255, 255, 255, 0) 30%),
+    /* sombra nas bordas (volume) */
+    radial-gradient(circle at 46% 40%, rgba(0, 0, 0, 0) 52%, rgba(90, 58, 26, 0.38) 100%),
+    /* veios curvos da madeira */
+    radial-gradient(ellipse 200% 200% at 50% 180%,
+      rgba(0, 0, 0, 0) 0 44%, rgba(150, 108, 62, 0.1) 45% 46%, rgba(0, 0, 0, 0) 47% 50%,
+      rgba(150, 108, 62, 0.22) 51% 55%, rgba(150, 108, 62, 0.08) 56% 58%, rgba(0, 0, 0, 0) 59% 66%,
+      rgba(150, 108, 62, 0.18) 67% 71%, rgba(0, 0, 0, 0) 72% 77%, rgba(150, 108, 62, 0.12) 78% 79%,
+      rgba(0, 0, 0, 0) 80% 83%, rgba(150, 108, 62, 0.2) 84% 87%, rgba(0, 0, 0, 0) 88%),
+    /* cor base */
+    radial-gradient(circle at 44% 38%, var(--madeira-clara) 0%, var(--madeira) 58%, var(--madeira-escura) 100%);
+}
+
+/* Número escrito na bola: preto, serifado, como nas bolas reais */
+.numero-bola {
+  font-family: var(--fonte-titulo);
+  font-weight: 700;
+  color: #1c140c;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
+  font-variant-numeric: lining-nums tabular-nums;
 }

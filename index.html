@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Bingo de Natal</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='44' fill='%23a3162b' stroke='%23c9a85c' stroke-width='6'/></svg>">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='44' fill='%23e5d1aa' stroke='%23c9a85c' stroke-width='6'/></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Manrope:wght@500;600;700;800&display=swap">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/tabuleiro.css">
   <link rel="stylesheet" href="css/tv.css">
@@ -25,7 +25,7 @@
     <section class="ultimos-area" aria-live="polite" aria-label="Últimos números sorteados">
       <div class="ultimo-bloco">
         <span class="rotulo">Último</span>
-        <div id="ultimo" class="ultimo bola vazio"><span>—</span></div>
+        <div id="ultimo" class="ultimo bola vazio"><span class="numero-bola">—</span></div>
       </div>
       <div class="separador" aria-hidden="true"></div>
       <div class="anteriores-bloco">
@@ -45,7 +45,7 @@
       <span class="rotulo">Número sorteado</span>
       <div class="ornamento" aria-hidden="true">✦</div>
     </div>
-    <div class="pedra-voando" id="pedraVoando"><span id="numeroGigante"></span></div>
+    <div class="pedra-voando" id="pedraVoando"><span id="numeroGigante" class="numero-bola"></span></div>
   </div>
 
   <div id="faixa" class="faixa" hidden>

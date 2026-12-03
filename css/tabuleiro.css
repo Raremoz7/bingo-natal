@@ -83,13 +83,13 @@
 }
 
 .casa.sorteado {
-  background: radial-gradient(ellipse at 50% 70%, rgba(163, 22, 43, 0.22), transparent 70%);
+  background: radial-gradient(ellipse at 50% 70%, rgba(229, 209, 170, 0.12), transparent 70%);
 }
 .casa.sorteado .numero { color: var(--dourado-claro); font-weight: 800; }
 .casa.sorteado .pedra {
   transform: scale(1);
   opacity: 1;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.6), 0 0 14px rgba(224, 72, 92, 0.35);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.65), 0 0 14px rgba(244, 232, 208, 0.18);
 }
 
 .casa.acabou-de-sair::after {

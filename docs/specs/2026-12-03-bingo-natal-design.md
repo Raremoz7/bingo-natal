@@ -17,7 +17,7 @@ marca os números pelo celular. Um recurso extra confere cartelas por foto.
 | Hospedagem | GitHub Pages (estático) |
 | Sincronia/memória | Firebase Realtime Database (plano gratuito) |
 | Números | 1 a 100. TV: tabuleiro 20×5 (1–20, 21–40, …), ocupando a largura toda. Celular: 10×10 |
-| Visual | Estética do tabuleiro físico (número em cima, furo embaixo), estilo "verde e dourado refinado": verde-musgo profundo, fios dourados, título serifado (Cormorant Garamond), números em Manrope, pedras rubi |
+| Visual | Estética do tabuleiro físico (número em cima, furo embaixo), estilo "verde e dourado refinado": verde-musgo profundo, fios dourados, título serifado (Cormorant Garamond), números em Manrope, bolas de madeira clara (como as do globo), número preto serifado |
 | Animação | Número gigante no centro (~4 s) → encolhe e voa como pedra até o furo |
 | Extras na TV | Último número (destaque) + 4 anteriores, no topo |
 | Entrada no celular | Campo para digitar + tabuleiro tocável |

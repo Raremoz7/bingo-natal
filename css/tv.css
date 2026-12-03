@@ -74,21 +74,15 @@ body.tv {
   height: 12.5vh;
   outline: 1px solid var(--dourado);
   outline-offset: 0.55vh;
-  box-shadow: 0 0.8vh 2.4vh rgba(0, 0, 0, 0.55), 0 0 4vh rgba(224, 72, 92, 0.25);
+  box-shadow: 0 0.8vh 2.4vh rgba(0, 0, 0, 0.55), 0 0 4vh rgba(244, 232, 208, 0.12);
 }
-.ultimo span {
-  font-weight: 800;
-  font-size: 5.6vh;
-  color: #fff;
-  text-shadow: 0 0.3vh 0.8vh rgba(0, 0, 0, 0.45);
-  font-variant-numeric: tabular-nums;
-}
+.ultimo span { font-size: 6.4vh; line-height: 1; }
 .ultimo.vazio {
   background: transparent;
   box-shadow: inset 0 0.3vh 0.8vh rgba(0, 0, 0, 0.7);
   outline-color: var(--dourado-linha);
 }
-.ultimo.vazio span { color: var(--marfim-apagado); font-weight: 500; }
+.ultimo.vazio span { color: var(--marfim-apagado); font-weight: 500; text-shadow: none; }
 
 .separador {
   width: 1px;
@@ -168,16 +162,12 @@ body.tv {
   place-items: center;
   outline: 2px solid var(--dourado);
   outline-offset: 1.6vh;
-  box-shadow: 0 3vh 8vh rgba(0, 0, 0, 0.6), 0 0 12vh rgba(224, 72, 92, 0.3);
+  box-shadow: 0 3vh 8vh rgba(0, 0, 0, 0.6), 0 0 12vh rgba(244, 232, 208, 0.14);
   will-change: transform;
 }
 .pedra-voando span {
-  font-weight: 800;
-  font-size: calc(var(--tam) * 0.42);
-  letter-spacing: -0.02em;
-  color: #fff;
-  text-shadow: 0 1vh 2.4vh rgba(0, 0, 0, 0.45);
-  font-variant-numeric: tabular-nums;
+  font-size: calc(var(--tam) * 0.5);
+  line-height: 1;
 }
 
 /* ---------- Nova rodada ---------- */
