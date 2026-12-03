@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Bingo de Natal da Família</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>">
+  <title>Bingo de Natal</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='44' fill='%23a3162b' stroke='%23c9a85c' stroke-width='6'/></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@600;800;900&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@500;600;700;800&display=swap">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/tabuleiro.css">
   <link rel="stylesheet" href="css/tv.css">
@@ -16,29 +16,47 @@
   <canvas id="neve" aria-hidden="true"></canvas>
 
   <header class="tv-topo">
-    <h1>🎄 Bingo de Natal da Família 🎄</h1>
-    <span id="conexao" class="conexao" hidden>Sem conexão</span>
+    <div class="marca">
+      <span class="rotulo" id="sobretitulo">Natal em família</span>
+      <h1>Bingo de Natal</h1>
+      <span id="conexao" class="conexao" hidden>Sem conexão</span>
+    </div>
+
+    <section class="ultimos-area" aria-live="polite" aria-label="Últimos números sorteados">
+      <div class="ultimo-bloco">
+        <span class="rotulo">Último</span>
+        <div id="ultimo" class="ultimo bola vazio"><span>—</span></div>
+      </div>
+      <div class="separador" aria-hidden="true"></div>
+      <div class="anteriores-bloco">
+        <span class="rotulo">Anteriores</span>
+        <ol id="anteriores" class="anteriores"></ol>
+      </div>
+    </section>
   </header>
 
   <main class="tv-corpo">
-    <div id="tabuleiro" class="tv-tabuleiro" aria-label="Tabuleiro de 1 a 100"></div>
-
-    <aside class="tv-lateral" aria-live="polite">
-      <h2>Últimos números</h2>
-      <ol id="ultimos" class="ultimos"></ol>
-      <p id="semNumeros" class="vazio">Nenhum número ainda</p>
-    </aside>
+    <div id="tabuleiro" aria-label="Tabuleiro de 1 a 100"></div>
   </main>
 
   <div id="destaque" class="destaque" hidden>
     <div class="destaque-fundo"></div>
-    <div class="destaque-legenda">Saiu o número</div>
+    <div class="destaque-legenda">
+      <span class="rotulo">Número sorteado</span>
+      <div class="ornamento" aria-hidden="true">✦</div>
+    </div>
     <div class="pedra-voando" id="pedraVoando"><span id="numeroGigante"></span></div>
   </div>
 
-  <div id="faixa" class="faixa" hidden></div>
+  <div id="faixa" class="faixa" hidden>
+    <span class="rotulo">Boa sorte a todos</span>
+    <strong id="faixaTexto">Nova rodada</strong>
+    <div class="ornamento" aria-hidden="true">✦</div>
+  </div>
 
-  <button id="telaCheia" class="botao-tela-cheia" type="button" title="Tela cheia">⛶</button>
+  <button id="telaCheia" class="botao-tela-cheia" type="button" title="Tela cheia" aria-label="Tela cheia">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+  </button>
 
   <script type="module" src="js/tv.js"></script>
 </body>

@@ -1,10 +1,10 @@
 # 🎄 Bingo de Natal da Família
 
-Um site para deixar na TV durante o bingo. Ele mostra o tabuleiro de 1 a 100 com uma pedra em cada número que já saiu e anima cada número novo. Você marca os números pelo celular.
+Um site para deixar na TV durante o bingo. Ele mostra o tabuleiro de 1 a 100 (20 × 5, ocupando a TV toda) com uma pedra em cada número que já saiu e anima cada número novo. Você marca os números pelo celular.
 
 | Página | Para quê |
 |---|---|
-| `index.html` | **TV**: tabuleiro, animação e os últimos 5 números |
+| `index.html` | **TV**: tabuleiro 20×5, animação, último número e os 4 anteriores |
 | `controle.html` | **Celular**: marcar e desmarcar números, desfazer, nova rodada |
 | `conferir.html` | **Celular**: conferir uma cartela por foto ou digitando os números |
 
@@ -47,7 +47,7 @@ Um site para deixar na TV durante o bingo. Ele mostra o tabuleiro de 1 a 100 com
 
 ## 3. No dia da festa ✅
 
-- [ ] TV: abra o site num **notebook ou Chromecast com Chrome** ligado na TV e clique no botão ⛶ (canto inferior direito) para a tela cheia. *Navegador de smart TV não foi testado.*
+- [ ] TV: abra o site num **notebook ou Chromecast com Chrome** ligado na TV e clique no botão de tela cheia (canto inferior direito, discreto). *Navegador de smart TV não foi testado.*
 - [ ] Desative o descanso de tela do notebook. O site tenta manter a tela acesa sozinho, mas nem todo navegador permite.
 - [ ] Celular: abra `controle.html` e adicione à tela inicial (Compartilhar → Adicionar à tela de início).
 - [ ] Teste: marque um número, veja aparecer na TV e toque em **Nova rodada**.
@@ -77,7 +77,7 @@ Estrutura:
 ```
 js/logica.js     funções puras (validação, listas, OCR → números, conferência)
 js/estado.js     única camada de dados: Firebase ou modo local
-js/tabuleiro.js  grade 10×10 compartilhada por TV e celular
+js/tabuleiro.js  tabuleiro compartilhado (20×5 na TV, 10×10 no celular)
 js/tv.js, js/controle.js, js/conferir.js   uma por página
 docs/            especificação e plano
 ```

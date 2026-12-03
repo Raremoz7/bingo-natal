@@ -1,8 +1,13 @@
+/* Tela da TV — pensada para 16:9; o tabuleiro 20×5 ocupa toda a largura. */
 body.tv {
   height: 100vh;
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  padding: 2.4vh 2.2vw 3.2vh;
+  background:
+    radial-gradient(70% 55% at 50% 100%, rgba(201, 168, 92, 0.06), transparent 70%),
+    radial-gradient(120% 90% at 50% 0%, #12301f 0%, var(--fundo-1) 45%, var(--fundo-2) 100%);
 }
 
 #neve {
@@ -14,100 +19,114 @@ body.tv {
   z-index: 0;
 }
 
+/* ---------- Topo ---------- */
 .tv-topo {
   position: relative;
   z-index: 1;
   display: flex;
   align-items: center;
-  justify-content: center;
-  height: 11vh;
-  min-height: 60px;
-}
-.tv-topo h1 {
-  margin: 0;
-  font-family: var(--fonte-titulo);
-  font-size: 6.2vh;
-  color: var(--dourado-claro);
-  text-shadow: 0 0.4vh 0 #6b4f12, 0 0 2vh rgba(243, 215, 122, 0.35);
-  letter-spacing: 0.05em;
-}
-.tv-topo .conexao {
-  position: absolute;
-  right: 2vw;
-  font-size: 2vh;
+  justify-content: space-between;
+  gap: 3vw;
+  height: 19vh;
+  padding: 0 0.6vw 2.4vh;
 }
 
+.marca { display: flex; flex-direction: column; gap: 0.6vh; }
+.marca .rotulo { font-size: 1.55vh; }
+.marca h1 {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-weight: 500;
+  font-size: 9.2vh;
+  line-height: 0.95;
+  letter-spacing: 0.01em;
+  color: var(--marfim);
+}
+.marca h1::after {
+  content: '';
+  display: block;
+  width: 9vh;
+  height: 1px;
+  margin-top: 1.6vh;
+  background: linear-gradient(90deg, var(--dourado), transparent);
+}
+.marca .conexao { font-size: 1.6vh; margin-top: 0.4vh; }
+
+/* Últimos números */
+.ultimos-area {
+  display: flex;
+  align-items: center;
+  gap: 2.2vw;
+}
+.ultimo-bloco,
+.anteriores-bloco {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.1vh;
+}
+.ultimos-area .rotulo { font-size: 1.35vh; }
+
+.ultimo {
+  display: grid;
+  place-items: center;
+  width: 12.5vh;
+  height: 12.5vh;
+  outline: 1px solid var(--dourado);
+  outline-offset: 0.55vh;
+  box-shadow: 0 0.8vh 2.4vh rgba(0, 0, 0, 0.55), 0 0 4vh rgba(224, 72, 92, 0.25);
+}
+.ultimo span {
+  font-weight: 800;
+  font-size: 5.6vh;
+  color: #fff;
+  text-shadow: 0 0.3vh 0.8vh rgba(0, 0, 0, 0.45);
+  font-variant-numeric: tabular-nums;
+}
+.ultimo.vazio {
+  background: transparent;
+  box-shadow: inset 0 0.3vh 0.8vh rgba(0, 0, 0, 0.7);
+  outline-color: var(--dourado-linha);
+}
+.ultimo.vazio span { color: var(--marfim-apagado); font-weight: 500; }
+
+.separador {
+  width: 1px;
+  height: 11vh;
+  background: linear-gradient(180deg, transparent, var(--dourado-linha), transparent);
+}
+
+.anteriores {
+  display: flex;
+  gap: 1.1vw;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.anteriores li {
+  display: grid;
+  place-items: center;
+  width: 7.4vh;
+  height: 7.4vh;
+  border: 1px solid var(--dourado-linha);
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, rgba(255, 255, 255, 0.05), rgba(0, 0, 0, 0.25));
+  font-weight: 700;
+  font-size: 3.1vh;
+  color: var(--marfim);
+  font-variant-numeric: tabular-nums;
+}
+.anteriores li:nth-child(3) { opacity: 0.8; }
+.anteriores li:nth-child(4) { opacity: 0.6; }
+.anteriores li.vazio { color: var(--marfim-apagado); border-style: dashed; opacity: 0.5; }
+
+/* ---------- Tabuleiro ---------- */
 .tv-corpo {
   position: relative;
   z-index: 1;
   flex: 1;
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 2.5vw;
-  padding: 0 2vw 2vh;
-}
-
-/* Altura disponível ≈ 100vh - topo - margens; a placa tem proporção ≈ 1 : 1.09 */
-.tv-tabuleiro {
-  width: min(70vw, calc((100vh - 11vh - 4vh) / 1.09));
-}
-
-.tv-lateral {
-  width: min(22vw, 34vh);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 2vh 1vw;
-  background: rgba(0, 0, 0, 0.22);
-  border: 2px solid rgba(212, 175, 55, 0.6);
-  border-radius: 2vh;
-}
-.tv-lateral h2 {
-  margin: 0 0 2vh;
-  font-size: 3vh;
-  font-weight: 800;
-  color: var(--dourado-claro);
-  text-align: center;
-}
-
-.ultimos {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1.6vh;
-}
-.ultimos li {
-  display: grid;
-  place-items: center;
-  width: 9vh;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  font-weight: 900;
-  font-size: 4vh;
-  color: #fff;
-  text-shadow: 0 0.3vh 0.4vh rgba(0, 0, 0, 0.6);
-  background:
-    radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.9) 0 7%, rgba(255, 255, 255, 0) 20%),
-    radial-gradient(circle, var(--vermelho-claro) 0%, var(--vermelho) 55%, #6b0716 100%);
-  box-shadow: 0 0.6vh 1.2vh rgba(0, 0, 0, 0.5);
-  opacity: 0.75;
-}
-.ultimos li:first-child {
-  width: 17vh;
-  font-size: 8vh;
-  opacity: 1;
-  border: 0.5vh solid var(--dourado-claro);
-  box-shadow: 0 0 3vh rgba(243, 215, 122, 0.55), 0 0.8vh 1.6vh rgba(0, 0, 0, 0.5);
-}
-.tv-lateral .vazio {
-  margin: 0;
-  color: var(--texto-suave);
-  font-size: 2.4vh;
-  text-align: center;
+  min-height: 0;
+  padding: 7px; /* espaço para o contorno duplo da placa */
 }
 
 /* ---------- Destaque do número novo ---------- */
@@ -120,77 +139,99 @@ body.tv {
 .destaque-fundo {
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle, rgba(13, 43, 29, 0.85) 0%, rgba(0, 0, 0, 0.92) 100%);
+  background: radial-gradient(circle at 50% 55%, rgba(14, 37, 27, 0.82) 0%, rgba(3, 9, 6, 0.94) 75%);
+  backdrop-filter: blur(6px);
 }
 .destaque-legenda {
   position: absolute;
-  top: 9vh;
-  width: 100%;
-  text-align: center;
-  font-family: var(--fonte-titulo);
-  font-size: 7vh;
-  color: var(--dourado-claro);
+  top: 11vh;
+  left: 0;
+  right: 0;
+  width: 46vh;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.6vh;
 }
+.destaque-legenda .rotulo { font-size: 2.2vh; letter-spacing: 0.4em; }
+.destaque-legenda .ornamento { width: 100%; font-size: 1.6vh; }
+
 .pedra-voando {
-  --tam: min(56vh, 56vw);
+  --tam: min(52vh, 52vw);
   position: absolute;
   left: calc(50vw - var(--tam) / 2);
-  top: calc(55vh - var(--tam) / 2);
+  top: calc(57vh - var(--tam) / 2);
   width: var(--tam);
   height: var(--tam);
   display: grid;
   place-items: center;
-  border: 1vh solid var(--dourado-claro);
+  outline: 2px solid var(--dourado);
+  outline-offset: 1.6vh;
+  box-shadow: 0 3vh 8vh rgba(0, 0, 0, 0.6), 0 0 12vh rgba(224, 72, 92, 0.3);
   will-change: transform;
 }
 .pedra-voando span {
-  font-weight: 900;
-  font-size: calc(var(--tam) * 0.45);
+  font-weight: 800;
+  font-size: calc(var(--tam) * 0.42);
+  letter-spacing: -0.02em;
   color: #fff;
-  text-shadow: 0 1vh 2vh rgba(0, 0, 0, 0.6);
+  text-shadow: 0 1vh 2.4vh rgba(0, 0, 0, 0.45);
   font-variant-numeric: tabular-nums;
 }
 
-/* ---------- Faixa "Nova rodada!" ---------- */
+/* ---------- Nova rodada ---------- */
 .faixa {
   position: fixed;
-  left: 0;
-  right: 0;
-  top: 40vh;
+  top: 50%;
+  left: 50%;
   z-index: 30;
-  padding: 3vh 0;
-  text-align: center;
-  font-family: var(--fonte-titulo);
-  font-size: 10vh;
-  color: var(--dourado-claro);
-  background: linear-gradient(90deg, transparent, var(--vermelho) 15%, var(--vermelho) 85%, transparent);
-  text-shadow: 0 0.5vh 0 #6b0716;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2vh;
+  min-width: 60vh;
+  padding: 5vh 8vh;
+  border: 1px solid var(--dourado-linha);
+  border-radius: 2vh;
+  background: rgba(5, 15, 11, 0.94);
+  box-shadow: 0 0 0 1vh rgba(5, 15, 11, 0.6), 0 4vh 12vh rgba(0, 0, 0, 0.7);
 }
+.faixa .rotulo { font-size: 1.8vh; }
+.faixa strong {
+  font-family: var(--fonte-titulo);
+  font-weight: 500;
+  font-size: 11vh;
+  line-height: 1;
+  color: var(--marfim);
+}
+.faixa .ornamento { width: 100%; font-size: 1.6vh; }
 
+/* ---------- Botão tela cheia ---------- */
 .botao-tela-cheia {
   position: fixed;
-  right: 1.2vw;
-  bottom: 1.2vh;
+  right: 1vw;
+  bottom: 1vh;
   z-index: 40;
-  width: 44px;
-  height: 44px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--dourado-fio);
   border-radius: 50%;
-  border: 1px solid rgba(212, 175, 55, 0.5);
-  background: rgba(0, 0, 0, 0.35);
-  color: var(--dourado-claro);
-  font-size: 22px;
+  background: rgba(5, 15, 11, 0.6);
+  color: var(--dourado);
   cursor: pointer;
-  opacity: 0.35;
+  opacity: 0.3;
   transition: opacity 0.2s;
 }
 .botao-tela-cheia:hover { opacity: 1; }
 :fullscreen .botao-tela-cheia { display: none; }
 
-/* Telas em retrato (ex.: testando no celular): empilha */
+/* Telas em retrato (ex.: abrindo a TV no celular para testar) */
 @media (max-aspect-ratio: 1/1) {
-  body.tv { height: auto; overflow: auto; }
-  .tv-corpo { flex-direction: column; align-items: center; }
-  .tv-tabuleiro { width: 94vw; }
-  .tv-lateral { width: 94vw; }
-  .ultimos { flex-direction: row; }
+  body.tv { height: auto; min-height: 100vh; overflow: auto; }
+  .tv-topo { flex-direction: column; height: auto; gap: 2vh; }
+  .tv-corpo { height: 60vh; flex: none; }
 }

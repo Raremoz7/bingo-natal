@@ -40,7 +40,7 @@ async function tentarMarcar(n) {
   try {
     const marcou = await marcar(n);
     if (marcou) {
-      avisar(`${n} marcado ✓`, 'ok');
+      avisar(`${n} marcado`, 'ok');
       navigator.vibrate?.(40);
     } else {
       avisar(`O ${n} já saiu!`, 'erro');
@@ -71,7 +71,7 @@ botaoDesfazer.addEventListener('click', async () => {
 botaoNovaRodada.addEventListener('click', async () => {
   if (!confirm('Começar uma NOVA RODADA? O tabuleiro será limpo.')) return;
   await novaRodada();
-  avisar('Nova rodada começou! 🎄', 'ok');
+  avisar('Nova rodada começou', 'ok');
 });
 
 ouvir((novo) => {
@@ -81,7 +81,7 @@ ouvir((novo) => {
   ultimoEl.textContent = ultimo ?? '—';
   contagemEl.textContent = novo.sorteados.length;
   botaoDesfazer.disabled = ultimo === undefined;
-  botaoDesfazer.textContent = ultimo === undefined ? '↩ Desfazer último' : `↩ Desfazer último (${ultimo})`;
+  botaoDesfazer.textContent = ultimo === undefined ? 'Desfazer último' : `Desfazer último (${ultimo})`;
 });
 
 // Mantém ?modo=local ao navegar para a conferência.

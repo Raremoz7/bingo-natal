@@ -1,19 +1,29 @@
-// Grade 10×10 compartilhada (TV e controle). Cada casa: número em cima, furo embaixo.
+// Tabuleiro compartilhado (TV e controle). Cada casa: número em cima, furo embaixo.
+// `colunas` define o formato: 20 (TV, 20×5) ou 10 (celular, 10×10).
 import { MIN, MAX } from './logica.js';
 
-export function criarTabuleiro(container, { tocavel = false, aoTocar } = {}) {
+export function criarTabuleiro(container, { tocavel = false, aoTocar, colunas = 10, preencher = false } = {}) {
+  const total = MAX - MIN + 1;
+  const linhas = Math.ceil(total / colunas);
   // O container define a largura (unidades cqw); a .grade interna é a placa.
   container.classList.add('tabuleiro');
   if (tocavel) container.classList.add('tocavel');
+  if (preencher) container.classList.add('preencher');
   container.innerHTML = '';
   const grade = document.createElement('div');
   grade.className = 'grade';
+  grade.style.setProperty('--colunas', colunas);
+  grade.style.setProperty('--linhas', linhas);
   container.appendChild(grade);
   const casas = new Map();
 
   for (let n = MIN; n <= MAX; n++) {
     const casa = document.createElement(tocavel ? 'button' : 'div');
+    const i = n - MIN;
     casa.className = 'casa';
+    if ((i + 1) % colunas === 0) casa.classList.add('fim-linha');
+    if (colunas % 2 === 0 && (i + 1) % colunas === colunas / 2) casa.classList.add('meio-linha');
+    if (Math.floor(i / colunas) === linhas - 1) casa.classList.add('ultima-linha');
     casa.dataset.n = n;
     if (tocavel) {
       casa.type = 'button';

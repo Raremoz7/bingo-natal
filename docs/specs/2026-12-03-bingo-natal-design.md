@@ -16,10 +16,10 @@ marca os números pelo celular. Um recurso extra confere cartelas por foto.
 |---|---|
 | Hospedagem | GitHub Pages (estático) |
 | Sincronia/memória | Firebase Realtime Database (plano gratuito) |
-| Números | 1 a 100, tabuleiro 10×10 (10 por linha: 1–10, 11–20, …, 91–100) |
-| Visual | Estética do tabuleiro físico (número em cima, furo embaixo) + tema Natal |
+| Números | 1 a 100. TV: tabuleiro 20×5 (1–20, 21–40, …), ocupando a largura toda. Celular: 10×10 |
+| Visual | Estética do tabuleiro físico (número em cima, furo embaixo), estilo "verde e dourado refinado": verde-musgo profundo, fios dourados, título serifado (Cormorant Garamond), números em Manrope, pedras rubi |
 | Animação | Número gigante no centro (~4 s) → encolhe e voa como pedra até o furo |
-| Extras na TV | Faixa com os últimos 5 números |
+| Extras na TV | Último número (destaque) + 4 anteriores, no topo |
 | Entrada no celular | Campo para digitar + tabuleiro tocável |
 | Proteção | Nenhuma (banco aberto para leitura e escrita) — escolha consciente do usuário |
 | Rodadas | Botão "Nova rodada" simples, com confirmação; sem histórico |
@@ -140,3 +140,10 @@ Limitações conhecidas (não medidas): números carimbados, fotos inclinadas, r
 1. Criar um projeto no Firebase e um Realtime Database (regras abertas: `.read: true`, `.write: true`).
 2. Copiar a configuração web para `js/config.js`.
 3. Criar o repositório no GitHub e ativar o GitHub Pages na branch `main`.
+
+## Revisão visual (2026-12-03)
+
+Depois da primeira versão, o usuário pediu um visual mais profissional e um tabuleiro maior na TV.
+- TV passou a usar a grade 20×5 em toda a largura; os últimos números foram para o topo (sem painel lateral).
+- Saíram os emojis, as bordas grossas e a fonte decorativa; entraram fios dourados finos, tipografia serifada e furos entalhados.
+- O fio dourado mais marcado no meio de cada linha (entre 10 e 11, 30 e 31…) ajuda a achar o número.

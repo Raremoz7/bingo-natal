@@ -11,14 +11,16 @@ const T = RAPIDO
   ? { entrada: 60, exibicao: 100, voo: 80, faixa: 150 }
   : { entrada: 600, exibicao: 3400, voo: 900, faixa: 2200 };
 
-const tabuleiro = criarTabuleiro(document.getElementById('tabuleiro'));
-const listaUltimos = document.getElementById('ultimos');
+const tabuleiro = criarTabuleiro(document.getElementById('tabuleiro'), { colunas: 20, preencher: true });
+const ultimoEl = document.getElementById('ultimo');
+const anterioresEl = document.getElementById('anteriores');
 const destaque = document.getElementById('destaque');
 const fundo = destaque.querySelector('.destaque-fundo');
 const legenda = destaque.querySelector('.destaque-legenda');
 const pedraVoando = document.getElementById('pedraVoando');
 const numeroGigante = document.getElementById('numeroGigante');
 const faixa = document.getElementById('faixa');
+document.getElementById('sobretitulo').textContent = `Natal em família · ${new Date().getFullYear()}`;
 
 let estado = null;            // último estado recebido { sorteados, rodada }
 const fila = [];              // números esperando animação
@@ -30,11 +32,13 @@ function desenhar() {
   if (!estado) return;
   tabuleiro.atualizar(estado.sorteados, pendentes);
   const visiveis = estado.sorteados.filter((n) => !pendentes.has(n));
-  const ult = ultimos(visiveis, 5);
-  document.getElementById('semNumeros').hidden = ult.length > 0;
-  listaUltimos.innerHTML = ult.length
-    ? ult.map((n) => `<li>${n}</li>`).join('')
-    : '';
+  const [ultimo, ...anteriores] = ultimos(visiveis, 5);
+  ultimoEl.classList.toggle('vazio', ultimo === undefined);
+  ultimoEl.firstElementChild.textContent = ultimo ?? '—';
+  const vagas = Array.from({ length: 4 }, (_, i) => anteriores[i]);
+  anterioresEl.innerHTML = vagas
+    .map((n) => (n === undefined ? '<li class="vazio">·</li>' : `<li>${n}</li>`))
+    .join('');
 }
 
 ouvir((novo) => {
@@ -47,7 +51,7 @@ ouvir((novo) => {
     fila.length = 0;
     pendentes.clear();
     abortarAnimacao();
-    mostrarFaixa('Nova rodada! 🎅');
+    mostrarFaixa('Nova rodada');
     desenhar();
     return;
   }
@@ -149,12 +153,13 @@ async function animarNumeroEtapas(n, abortada) {
 }
 
 async function mostrarFaixa(texto) {
-  faixa.textContent = texto;
+  document.getElementById('faixaTexto').textContent = texto;
   faixa.hidden = false;
   if (!movimentoReduzido) {
-    faixa.animate([{ transform: 'scaleY(0)', opacity: 0 }, { transform: 'scaleY(1)', opacity: 1 }], {
-      duration: 300, easing: 'ease-out',
-    });
+    faixa.animate(
+      [{ opacity: 0, transform: 'translate(-50%, -46%) scale(0.96)' }, { opacity: 1, transform: 'translate(-50%, -50%)' }],
+      { duration: 450, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' },
+    );
   }
   await esperar(T.faixa);
   faixa.hidden = true;
@@ -169,11 +174,11 @@ function iniciarNeve() {
   const redimensionar = () => {
     canvas.width = innerWidth;
     canvas.height = innerHeight;
-    flocos = Array.from({ length: 60 }, () => ({
+    flocos = Array.from({ length: 45 }, () => ({
       x: Math.random() * canvas.width,
       y: Math.random() * canvas.height,
-      r: 1 + Math.random() * 2.5,
-      v: 0.3 + Math.random() * 0.8,
+      r: 0.6 + Math.random() * 1.6,
+      v: 0.15 + Math.random() * 0.45,
       fase: Math.random() * Math.PI * 2,
     }));
   };
@@ -181,7 +186,7 @@ function iniciarNeve() {
   addEventListener('resize', redimensionar);
   const quadro = () => {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+    ctx.fillStyle = 'rgba(241, 234, 216, 0.28)';
     for (const f of flocos) {
       f.y += f.v;
       f.fase += 0.01;

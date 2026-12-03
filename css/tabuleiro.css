@@ -1,97 +1,135 @@
-/* Placa 10×10 inspirada no tabuleiro físico: número em cima, furo embaixo. */
-.tabuleiro {
-  container-type: inline-size;
-}
+/*
+ * Tabuleiro: casas com o número em cima e um furo embaixo, separadas por fios dourados.
+ * Dois modos:
+ *  - padrão (celular): largura manda, casas com proporção fixa (container inline-size);
+ *  - .preencher (TV): ocupa toda a área disponível (container size), linhas e colunas elásticas.
+ */
+.tabuleiro { container-type: inline-size; }
+.tabuleiro.preencher { container-type: size; height: 100%; }
 
 .grade {
+  position: relative;
   display: grid;
-  grid-template-columns: repeat(10, minmax(0, 1fr));
-  gap: 0.9cqw;
-  padding: 1.6cqw;
+  grid-template-columns: repeat(var(--colunas, 10), minmax(0, 1fr));
+  border: 1px solid var(--dourado-linha);
+  border-radius: 18px;
   background:
-    linear-gradient(160deg, rgba(255, 255, 255, 0.06), rgba(0, 0, 0, 0.15)),
-    var(--verde-placa);
-  border: 0.6cqw solid var(--dourado);
-  border-radius: 2cqw;
+    linear-gradient(180deg, rgba(255, 255, 255, 0.025), rgba(0, 0, 0, 0.12)),
+    var(--placa);
   box-shadow:
-    inset 0 0 0 0.3cqw rgba(0, 0, 0, 0.35),
-    0 1.5cqw 4cqw rgba(0, 0, 0, 0.5);
+    0 0 0 6px var(--placa-2),
+    0 0 0 7px var(--dourado-fio),
+    0 30px 80px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+}
+.preencher .grade {
+  height: 100%;
+  grid-template-rows: repeat(var(--linhas, 5), minmax(0, 1fr));
 }
 
 .casa {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.4cqw;
+  justify-content: center;
+  gap: 9%;
   min-width: 0;
-  aspect-ratio: 1 / 1.08;
   margin: 0;
-  padding: 0.5cqw 0 0.7cqw;
-  border: 0.18cqw solid rgba(243, 215, 122, 0.55);
-  border-radius: 0.8cqw;
-  background: rgba(0, 0, 0, 0.12);
-  color: var(--creme);
+  padding: 0;
+  border: 0;
+  border-right: 1px solid var(--dourado-fio);
+  border-bottom: 1px solid var(--dourado-fio);
+  background: transparent;
+  color: var(--marfim);
   font: inherit;
-  transition: background 0.4s, border-color 0.4s;
+  transition: background 0.6s ease;
 }
+/* Sem fio na última coluna e na última linha */
+.casa.fim-linha { border-right: 0; }
+.casa.ultima-linha { border-bottom: 0; }
+/* Fio mais marcado no meio da linha (entre 10 e 11, 30 e 31…) para achar o número rápido */
+.casa.meio-linha { border-right-color: var(--dourado-linha); }
 
 .numero {
-  font-weight: 800;
-  font-size: 3.1cqw;
+  font-family: var(--fonte);
+  font-weight: 600;
   line-height: 1;
-  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--marfim-suave);
+  transition: color 0.6s ease;
 }
 
 .furo {
   position: relative;
-  width: 4.2cqw;
+  flex: none;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: radial-gradient(circle at 50% 40%, #050f0a 0%, #0a1f14 60%, #123825 100%);
+  background: radial-gradient(circle at 50% 35%, #020806 0%, #06140e 55%, #0b2218 100%);
   box-shadow:
-    inset 0 0.5cqw 0.8cqw rgba(0, 0, 0, 0.9),
-    0 0.15cqw 0 rgba(255, 255, 255, 0.12);
-}
-
-/* A pedra: bola de Natal vermelha com brilho. */
-.pedra,
-.pedra-voando {
-  border-radius: 50%;
-  background:
-    radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.95) 0 8%, rgba(255, 255, 255, 0) 22%),
-    radial-gradient(circle at 50% 50%, var(--vermelho-claro) 0%, var(--vermelho) 55%, #6b0716 100%);
-  box-shadow: 0 0.2cqw 0.5cqw rgba(0, 0, 0, 0.6), inset 0 -0.3cqw 0.6cqw rgba(0, 0, 0, 0.35);
+    inset 0 3px 6px rgba(0, 0, 0, 0.85),
+    inset 0 -1px 1px rgba(201, 168, 92, 0.18),
+    0 1px 0 rgba(255, 255, 255, 0.05);
 }
 
 .pedra {
   position: absolute;
-  inset: 4%;
+  inset: 5%;
   transform: scale(0);
   opacity: 0;
-  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s;
 }
 
 .casa.sorteado {
-  background: rgba(200, 16, 46, 0.22);
-  border-color: var(--dourado-claro);
+  background: radial-gradient(ellipse at 50% 70%, rgba(163, 22, 43, 0.22), transparent 70%);
 }
-.casa.sorteado .numero { color: var(--dourado-claro); }
-.casa.sorteado .pedra { transform: scale(1); opacity: 1; }
-
-.casa.acabou-de-sair { animation: brilhar 0.8s ease-in-out 3; }
-@keyframes brilhar {
-  50% { box-shadow: 0 0 2.5cqw 0.6cqw var(--dourado-claro); }
+.casa.sorteado .numero { color: var(--dourado-claro); font-weight: 800; }
+.casa.sorteado .pedra {
+  transform: scale(1);
+  opacity: 1;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.6), 0 0 14px rgba(224, 72, 92, 0.35);
 }
 
-/* Versão tocável (celular) */
-.tabuleiro.tocavel .grade { gap: 0.7cqw; padding: 1.2cqw; }
+.casa.acabou-de-sair::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border: 1px solid var(--dourado-claro);
+  border-radius: 10px;
+  box-shadow: 0 0 22px rgba(233, 211, 154, 0.35), inset 0 0 22px rgba(233, 211, 154, 0.12);
+  animation: halo 2.6s ease-out forwards;
+  pointer-events: none;
+}
+@keyframes halo {
+  0% { opacity: 0; transform: scale(1.12); }
+  15% { opacity: 1; transform: scale(1); }
+  70% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* ----- Tamanhos: TV (preencher) ----- */
+.preencher .numero { font-size: min(2.05cqw, 7cqh); }
+.preencher .furo { width: min(2.75cqw, 8.6cqh); }
+
+/* ----- Tamanhos: celular (padrão, 10 colunas) ----- */
+.tabuleiro:not(.preencher) .casa { aspect-ratio: 1 / 1.12; }
+.tabuleiro:not(.preencher) .grade {
+  border-radius: 12px;
+  box-shadow: 0 0 0 4px var(--placa-2), 0 0 0 5px var(--dourado-fio), 0 14px 40px rgba(0, 0, 0, 0.5);
+}
+.tabuleiro:not(.preencher) .numero { font-size: 4cqw; }
+.tabuleiro:not(.preencher) .furo {
+  width: 4.6cqw;
+  box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.85), inset 0 -1px 1px rgba(201, 168, 92, 0.18);
+}
+.tabuleiro:not(.preencher) .casa.acabou-de-sair::after { inset: 2px; border-radius: 6px; }
+
 .tabuleiro.tocavel .casa { cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.tabuleiro.tocavel .casa:active { transform: scale(0.94); }
-.tabuleiro.tocavel .numero { font-size: 3.8cqw; }
-.tabuleiro.tocavel .furo { width: 4.4cqw; }
+.tabuleiro.tocavel .casa:active { background: rgba(201, 168, 92, 0.12); }
 
 @media (prefers-reduced-motion: reduce) {
   .pedra { transition: none; }
-  .casa.acabou-de-sair { animation: none; }
+  .casa.acabou-de-sair::after { animation: none; opacity: 0; }
 }

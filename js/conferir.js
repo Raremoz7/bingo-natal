@@ -185,9 +185,9 @@ function desenharResultado() {
   const r = conferir(cartela, sorteados);
   const v = $('veredito');
   v.className = `veredito ${r.completa ? 'completa' : 'incompleta'}`;
-  v.textContent = r.completa
-    ? `Cartela completa! ✅ Todos os ${cartela.length} saíram.`
-    : `Faltam ${r.falta.length}: ${r.falta.join(', ')}`;
+  v.innerHTML = r.completa
+    ? `<strong>Cartela completa</strong><span>Todos os ${cartela.length} números já saíram.</span>`
+    : `<strong>Falta${r.falta.length > 1 ? 'm' : ''} ${r.falta.length}</strong><span>${r.falta.join(' · ')}</span>`;
   const s = new Set(r.saiu);
   $('fichasResultado').innerHTML = cartela
     .map((n) => `<li class="ficha ${s.has(n) ? 'saiu' : 'falta'}"><span>${n}</span></li>`)

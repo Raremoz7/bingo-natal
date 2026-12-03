@@ -13,7 +13,11 @@ const erros = [];
 
 const sorteadosNaTv = () =>
   tv.$$eval('.casa.sorteado', (els) => els.map((e) => Number(e.dataset.n)).sort((a, b) => a - b));
-const ultimosNaTv = () => tv.$$eval('#ultimos li', (els) => els.map((e) => Number(e.textContent)));
+const ultimosNaTv = () =>
+  tv.evaluate(() => [
+    ...[document.querySelector('#ultimo:not(.vazio) span')].filter(Boolean),
+    ...document.querySelectorAll('#anteriores li:not(.vazio)'),
+  ].map((e) => Number(e.textContent)));
 const esperarTvOciosa = () => tv.waitForFunction(() => document.body.dataset.ocioso === 'sim', null, { timeout: 10000 });
 
 async function marcarPeloCampo(n) {
@@ -122,7 +126,7 @@ test('conferir cartela digitada à mão', async () => {
     await c.click('#formAdicionar button[type=submit]');
   }
   await c.click('#botaoConferir');
-  assert.match(await c.textContent('#veredito'), /Faltam 1: 50/);
+  assert.match(await c.textContent('#veredito'), /Falta 1\s*50/);
   await marcarPeloCampo(50); // resultado atualiza ao vivo
   await c.waitForFunction(() => document.querySelector('#veredito').textContent.includes('completa'));
   await c.screenshot({ path: 'capturas/conferir.png', fullPage: true });
