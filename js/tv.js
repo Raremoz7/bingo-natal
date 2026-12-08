@@ -8,8 +8,8 @@ const movimentoReduzido = matchMedia('(prefers-reduced-motion: reduce)').matches
 // Durações (ms). A URL aceita ?rapido=1 para testes automatizados.
 const RAPIDO = new URLSearchParams(location.search).has('rapido');
 const T = RAPIDO
-  ? { entrada: 60, exibicao: 100, voo: 80, faixa: 150 }
-  : { entrada: 600, exibicao: 3400, voo: 900, faixa: 2200 };
+  ? { entrada: 60, exibicao: 100, voo: 80, faixa: 150, topo: 80 }
+  : { entrada: 600, exibicao: 3400, voo: 900, faixa: 2200, topo: 800 };
 
 const tabuleiro = criarTabuleiro(document.getElementById('tabuleiro'), { colunas: 20, preencher: true });
 const ultimoEl = document.getElementById('ultimo');
@@ -28,17 +28,48 @@ const pendentes = new Set();  // números já sorteados mas ainda sem pedra (na 
 let animando = false;
 let geracao = 0;              // muda a cada nova rodada para abortar animações em curso
 
+let naFaixa = null;           // números exibidos no topo (null até o 1º desenho)
+
+// Anima o topo quando o último muda: a bola nova rola para dentro e as outras deslizam.
+function animarUltimos(antes, agora) {
+  if (movimentoReduzido || !antes || !agora.length || antes[0] === agora[0]) return;
+  const curva = 'cubic-bezier(0.34, 1.56, 0.64, 1)';
+  const entrou = !antes.includes(agora[0]); // false = desfez ou desmarcou
+
+  ultimoEl.animate(
+    [{ transform: `scale(0.3) rotate(${entrou ? -220 : 220}deg)`, opacity: 0 }, { transform: 'none', opacity: 1 }],
+    { duration: T.topo, easing: curva },
+  );
+  if (entrou) {
+    ultimoEl.animate(
+      [{ outlineOffset: '0.55vh', outlineColor: '#fff3cf' }, { outlineOffset: '2.2vh', outlineColor: 'transparent' }],
+      { duration: T.topo, delay: T.topo / 2, easing: 'ease-out' },
+    );
+  }
+
+  [...anterioresEl.children].forEach((li, i) => {
+    if (li.classList.contains('vazio')) return;
+    li.animate(
+      [{ transform: `translateX(${entrou ? -100 : 100}%) scale(${entrou && i === 0 ? 1.5 : 1})`, opacity: 0 }, {}],
+      { duration: T.topo * 0.7, delay: i * T.topo * 0.08, easing: curva, fill: 'backwards' },
+    );
+  });
+}
+
 function desenhar() {
   if (!estado) return;
   tabuleiro.atualizar(estado.sorteados, pendentes);
   const visiveis = estado.sorteados.filter((n) => !pendentes.has(n));
-  const [ultimo, ...anteriores] = ultimos(visiveis, 5);
+  const recentes = ultimos(visiveis, 5);
+  const [ultimo, ...anteriores] = recentes;
   ultimoEl.classList.toggle('vazio', ultimo === undefined);
   ultimoEl.firstElementChild.textContent = ultimo ?? '—';
   const vagas = Array.from({ length: 4 }, (_, i) => anteriores[i]);
   anterioresEl.innerHTML = vagas
     .map((n) => (n === undefined ? '<li class="vazio">·</li>' : `<li>${n}</li>`))
     .join('');
+  animarUltimos(naFaixa, recentes);
+  naFaixa = recentes;
 }
 
 ouvir((novo) => {
