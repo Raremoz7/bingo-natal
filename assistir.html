@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a1d15">
+  <title>Acompanhe · Bingo de Natal</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='44' fill='%23e5d1aa' stroke='%23c9a85c' stroke-width='6'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Manrope:wght@500;600;700;800&display=swap">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/tabuleiro.css">
+  <link rel="stylesheet" href="css/celular.css">
+</head>
+<body class="celular assistir">
+  <header class="cel-topo">
+    <div>
+      <span class="rotulo">Bingo de Natal</span>
+      <h1>Ao vivo</h1>
+    </div>
+    <span id="conexao" class="conexao">…</span>
+  </header>
+
+  <div id="vitoria" class="vitoria-cel" hidden role="status" aria-live="polite">
+    <span class="rotulo">Bingo!</span>
+    <strong id="vitoriaNome"></strong>
+    <span>ganhou esta rodada!</span>
+  </div>
+
+  <section class="ao-vivo" aria-live="polite" aria-label="Últimos números sorteados">
+    <div class="ao-vivo-ultimo">
+      <span class="rotulo">Último</span>
+      <div id="ultimo" class="bola vazio"><span class="numero-bola">—</span></div>
+    </div>
+    <div class="ao-vivo-anteriores">
+      <span class="rotulo">Anteriores</span>
+      <ol id="anteriores" class="anteriores-cel"></ol>
+    </div>
+  </section>
+
+  <div class="resumo">
+    <div><span class="rotulo">Rodada</span><strong id="rodada">1</strong></div>
+    <div class="direita"><span class="rotulo">Sorteados</span><strong><span id="contagem">0</span><small> / 100</small></strong></div>
+  </div>
+
+  <div id="tabuleiro" aria-label="Tabuleiro de 1 a 100"></div>
+  <p class="dica">Só acompanhamento: quem sorteia e confere é o controle da TV.</p>
+
+  <script type="module" src="js/assistir.js"></script>
+</body>
+</html>

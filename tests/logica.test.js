@@ -4,7 +4,7 @@ import {
   validarNumero, normalizarLista, adicionar, remover, desfazer,
   diferenca, ultimos, extrairNumeros, conferir, limiarOtsu,
   limparNome, normalizarVitoria, NOME_MAX,
-  chaveNome, normalizarConvidados, normalizarRevisao, criarRastreioRevisao, acharConvidado, fotoValida, escolherFoto,
+  chaveNome, normalizarConvidados, normalizarRevisao, criarRastreioRevisao, acharConvidado, fotoValida, escolherFoto, urlDeAcompanhamento, URL_PUBLICA,
 } from '../js/logica.js';
 
 test('validarNumero aceita 1..100', () => {
@@ -202,4 +202,15 @@ test('iniciar de novo não empilha loops', () => {
   const antes = ciclos.length;
   avancar(10);
   assert.equal(ciclos.length, antes + 1); // só um loop avançou
+});
+
+test('urlDeAcompanhamento: no Pages usa o endereço da própria TV; em localhost/IP/file usa a URL pública', () => {
+  const alvo = 'https://raremoz7.github.io/bingo-natal/assistir.html';
+  assert.equal(urlDeAcompanhamento('https://raremoz7.github.io/bingo-natal/'), alvo);
+  assert.equal(urlDeAcompanhamento('https://raremoz7.github.io/bingo-natal/index.html?modo=local#x'), alvo);
+  assert.equal(urlDeAcompanhamento('https://exemplo.com.br/bingo/controle.html'), 'https://exemplo.com.br/bingo/assistir.html');
+  for (const local of ['http://localhost:8080/index.html', 'http://127.0.0.1:8080/', 'http://192.168.0.10:8080/', 'file:///tmp/index.html', 'lixo']) {
+    assert.equal(urlDeAcompanhamento(local), alvo, local);
+  }
+  assert.ok(URL_PUBLICA.startsWith('https://') && URL_PUBLICA.endsWith('/'));
 });

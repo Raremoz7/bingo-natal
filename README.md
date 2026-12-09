@@ -8,6 +8,7 @@
 | 📱 **Controle** (marcar os números pelo celular) | <https://raremoz7.github.io/bingo-natal/controle.html> |
 | 📷 **Conferir cartela** (por foto ou digitando) | <https://raremoz7.github.io/bingo-natal/conferir.html> |
 | 👥 **Cadastro de convidados e fotos** | <https://raremoz7.github.io/bingo-natal/convidados.html> |
+| 👀 **Acompanhar ao vivo** (só leitura, o QR da TV abre este) | <https://raremoz7.github.io/bingo-natal/assistir.html> |
 
 Um site para deixar na TV durante o bingo. Ele mostra o tabuleiro de 1 a 100 (20 × 5, ocupando a TV toda) com uma pedra em cada número que já saiu e anima cada número novo. Você marca os números pelo celular.
 
@@ -17,8 +18,11 @@ Um site para deixar na TV durante o bingo. Ele mostra o tabuleiro de 1 a 100 (20
 | `controle.html` | **Celular**: marcar e desmarcar números, desfazer, nova rodada |
 | `conferir.html` | **Celular**: conferir uma cartela por foto ou digitando os números |
 | `convidados.html` | **Celular**: cadastrar convidados e fotos para a comemoração |
+| `assistir.html` | **Celular dos convidados**: tabuleiro, último número e vencedor ao vivo, sem nenhum botão de controle |
 
 > Sem configurar o Firebase, o site funciona em **modo local**: ele só sincroniza abas do mesmo navegador. Serve para testar, mas não para usar TV e celular separados.
+
+**QR code na TV:** no cabeçalho da TV há um QR "Acompanhe no celular" que abre `assistir.html`. Ele é gerado no próprio navegador pela biblioteca `qrcode-generator` 2.0.4 (MIT, cópia em `js/vendor/`), sem serviço externo. Na TV aberta pelo GitHub Pages (ou domínio próprio) ele aponta para o endereço onde a TV está; em localhost, IP ou arquivo local aponta para a URL pública (`URL_PUBLICA` em `js/logica.js`). Obs.: como o banco é aberto, a página de acompanhamento esconde os controles mas não impede quem sabe mexer no console do navegador.
 
 ---
 

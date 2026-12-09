@@ -197,3 +197,22 @@ export function criarRastreioRevisao(validade = REVISAO_VALIDADE_MS) {
     },
   };
 }
+
+// ---------- Link de acompanhamento (QR da TV) ----------
+export const URL_PUBLICA = 'https://raremoz7.github.io/bingo-natal/';
+
+/**
+ * Endereço da página de acompanhamento (assistir.html) que o QR da TV abre no celular.
+ * Em https (GitHub Pages ou domínio próprio) usa o endereço onde a TV está aberta; em localhost,
+ * IP ou file:// (testes) o celular de um convidado não alcançaria esse endereço, então usa a URL pública.
+ */
+export function urlDeAcompanhamento(atual, publica = URL_PUBLICA) {
+  try {
+    const u = new URL(atual);
+    const naRede = u.protocol === 'https:' && !/^(localhost|\[.*\]|\d+\.\d+\.\d+\.\d+)$/.test(u.hostname);
+    const base = naRede ? new URL('.', u.href).href : publica;
+    return new URL('assistir.html', base).href;
+  } catch {
+    return new URL('assistir.html', publica).href;
+  }
+}
