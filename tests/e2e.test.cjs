@@ -326,6 +326,13 @@ test('TV mostra "Cartela em revisão" sem tampar o tabuleiro e some ao sair', as
   await c.goto(`${BASE}/conferir.html${Q}`);
   await tv.waitForSelector('#revisao:not([hidden])', { timeout: 3000 });
   assert.match(await tv.textContent('#revisao'), /Cartela em revisão/);
+  // vermelho forte com texto branco
+  const cores = await tv.evaluate(() => {
+    const cs = getComputedStyle(document.getElementById('revisao'));
+    return { fundo: cs.backgroundColor, texto: cs.color };
+  });
+  assert.equal(cores.fundo, 'rgb(217, 4, 41)');
+  assert.equal(cores.texto, 'rgb(255, 255, 255)');
   // não sobrepõe o tabuleiro
   const { selo, tab } = await tv.evaluate(() => ({
     selo: document.getElementById('revisao').getBoundingClientRect().bottom,
