@@ -1,6 +1,6 @@
 // Tela pública (TV): só lê o estado e anima cada número novo.
 import { ouvir } from './estado.js';
-import { diferenca, ultimos } from './logica.js';
+import { diferenca, ultimos, criarRastreioRevisao } from './logica.js';
 import { criarTabuleiro } from './tabuleiro.js';
 import { criarCelebracao } from './vitoria.js';
 import { mostrarAvisoDeModo, ligarIndicadorDeConexao, esperar } from './comum.js';
@@ -77,9 +77,22 @@ function desenhar() {
   naFaixa = recentes;
 }
 
+// Aviso "Cartela em revisão": aparece enquanto algum celular manda batimentos (ver estado.js, manterRevisao).
+const seloRevisao = document.getElementById('revisao');
+const rastreio = criarRastreioRevisao();
+let timerRevisao = null;
+function atualizarRevisao(revisao) {
+  clearTimeout(timerRevisao);
+  const agora = Date.now();
+  const resto = revisao === undefined ? rastreio.proximaChecagem(agora) : rastreio.atualizar(revisao, agora);
+  seloRevisao.hidden = !rastreio.ativo(agora);
+  if (resto !== null) timerRevisao = setTimeout(() => atualizarRevisao(undefined), resto + 50);
+}
+
 ouvir((novo) => {
   const anterior = estado;
   estado = novo;
+  atualizarRevisao(novo.revisao);
 
   if (!anterior) { // 1º carregamento: sem animação (uma vitória antiga não toca de novo)
     vitoriaVista = novo.vitoria?.id ?? null;

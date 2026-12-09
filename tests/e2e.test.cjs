@@ -319,6 +319,24 @@ test('foto tirada na hora vai para a TV e é apagada ao continuar', async () => 
   await c.close();
 });
 
+test('TV mostra "Cartela em revisão" sem tampar o tabuleiro e some ao sair', async () => {
+  assert.equal(await tv.isHidden('#revisao'), true);
+  const c = await contexto.newPage();
+  c.on('pageerror', (e) => erros.push(`conferir3: ${e.message}`));
+  await c.goto(`${BASE}/conferir.html${Q}`);
+  await tv.waitForSelector('#revisao:not([hidden])', { timeout: 3000 });
+  assert.match(await tv.textContent('#revisao'), /Cartela em revisão/);
+  // não sobrepõe o tabuleiro
+  const { selo, tab } = await tv.evaluate(() => ({
+    selo: document.getElementById('revisao').getBoundingClientRect().bottom,
+    tab: document.getElementById('tabuleiro').getBoundingClientRect().top,
+  }));
+  assert.ok(selo <= tab, `selo (${selo}) invade o tabuleiro (${tab})`);
+  await tv.screenshot({ path: 'capturas/revisao.png' });
+  await c.close(); // pagehide remove o aviso
+  await tv.waitForSelector('#revisao[hidden]', { state: 'attached', timeout: 3000 });
+});
+
 test('nenhum erro de JavaScript nas páginas', () => {
   assert.deepEqual(erros, []);
 });

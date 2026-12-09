@@ -1,5 +1,5 @@
 // Conferência de cartela: foto → OCR (Tesseract.js, no próprio aparelho) → revisão → resultado ao vivo.
-import { ouvir, anunciarVitoria, encerrarVitoria, ouvirConvidados, fotoDoConvidado } from './estado.js';
+import { ouvir, manterRevisao, anunciarVitoria, encerrarVitoria, ouvirConvidados, fotoDoConvidado } from './estado.js';
 import { validarNumero, extrairNumeros, conferir, limiarOtsu, escolherFoto } from './logica.js';
 import { mostrarAvisoDeModo, reduzirFoto } from './comum.js';
 
@@ -302,3 +302,4 @@ ouvirConvidados((lista) => {
 
 $('voltar').href = `controle.html${location.search}`;
 mostrarAvisoDeModo();
+manterRevisao(); // TV mostra "Cartela em revisão" enquanto esta página estiver aberta

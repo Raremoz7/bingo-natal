@@ -4,7 +4,7 @@ import {
   validarNumero, normalizarLista, adicionar, remover, desfazer,
   diferenca, ultimos, extrairNumeros, conferir, limiarOtsu,
   limparNome, normalizarVitoria, NOME_MAX,
-  chaveNome, normalizarConvidados, acharConvidado, fotoValida, escolherFoto,
+  chaveNome, normalizarConvidados, normalizarRevisao, criarRastreioRevisao, acharConvidado, fotoValida, escolherFoto,
 } from '../js/logica.js';
 
 test('validarNumero aceita 1..100', () => {
@@ -119,6 +119,39 @@ test('escolherFoto prefere a foto tirada na hora, depois a cadastrada', () => {
   assert.equal(escolherFoto(null, velha), velha);
   assert.equal(escolherFoto('http://x/y.png', velha), velha);
   assert.equal(escolherFoto(null, null), null);
+});
+
+test('normalizarRevisao descarta lixo', () => {
+  assert.deepEqual(normalizarRevisao(null), {});
+  assert.deepEqual(normalizarRevisao({ a: 5, b: 'x', c: NaN }), { a: 5 });
+});
+
+test('aviso de revisão: aparece com batimento e expira sem notícia', () => {
+  const r = criarRastreioRevisao(35000);
+  assert.equal(r.ativo(0), false);
+  assert.equal(r.atualizar({ cel1: 111 }, 1000), 35000);
+  assert.equal(r.ativo(20000), true);
+  // novo batimento (valor diferente) renova o prazo, mesmo com relógio do celular diferente
+  r.atualizar({ cel1: 222 }, 30000);
+  assert.equal(r.ativo(60000), true);
+  assert.equal(r.ativo(65001), false); // 30000 + 35000
+});
+
+test('aviso de revisão: valor repetido não renova (celular parado)', () => {
+  const r = criarRastreioRevisao(35000);
+  r.atualizar({ cel1: 111 }, 0);
+  r.atualizar({ cel1: 111 }, 30000);
+  assert.equal(r.ativo(36000), false);
+});
+
+test('aviso de revisão: removido do banco apaga na hora; vários celulares', () => {
+  const r = criarRastreioRevisao(35000);
+  r.atualizar({ a: 1, b: 1 }, 0);
+  r.atualizar({ b: 1 }, 1000);
+  assert.equal(r.ativo(2000), true);
+  r.atualizar({}, 3000);
+  assert.equal(r.ativo(3000), false);
+  assert.equal(r.proximaChecagem(3000), null);
 });
 
 // ---------- loop da música de vitória ----------
