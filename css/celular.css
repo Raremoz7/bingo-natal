@@ -288,3 +288,95 @@ body.celular {
 .lista-convidados li { display: flex; align-items: center; gap: 12px; }
 .lista-convidados li span { flex: 1; font-weight: 700; }
 .lista-convidados .botao { min-height: 40px; padding: 0 14px; font-size: 14px; }
+
+/* ---------- Acompanhamento ao vivo (assistir.html) ---------- */
+.ao-vivo {
+  display: flex;
+  padding-left: 5px; /* folga para o contorno dourado da bola */
+  align-items: center;
+  gap: clamp(12px, 4vw, 22px);
+  margin-bottom: 16px;
+}
+.ao-vivo-ultimo,
+.ao-vivo-anteriores { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.ao-vivo-anteriores { flex: 1; }
+.ao-vivo .rotulo { font-size: 10px; }
+.ao-vivo .bola {
+  display: grid;
+  place-items: center;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
+}
+#ultimo.bola {
+  width: clamp(88px, 30vw, 132px);
+  aspect-ratio: 1;
+  outline: 1px solid var(--dourado);
+  outline-offset: 4px;
+}
+#ultimo .numero-bola { font-size: clamp(44px, 15vw, 66px); line-height: 1; }
+#ultimo.vazio { background: transparent; box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.7); }
+.anteriores-cel {
+  display: flex;
+  gap: clamp(5px, 1.8vw, 10px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.anteriores-cel li {
+  display: grid;
+  place-items: center;
+  flex: 1 1 0;
+  max-width: 56px;
+  aspect-ratio: 1;
+}
+.anteriores-cel li .numero-bola { font-size: clamp(15px, 5vw, 22px); line-height: 1; }
+.anteriores-cel li.vazio {
+  border: 1px dashed var(--dourado-fio);
+  border-radius: 50%;
+  color: var(--marfim-apagado);
+}
+.anteriores-cel li:nth-child(n + 3) { opacity: 0.8; }
+
+.vitoria-cel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  margin-bottom: 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--dourado);
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(163, 22, 43, 0.5), rgba(78, 10, 21, 0.5));
+  text-align: center;
+  font-weight: 700;
+}
+.vitoria-cel strong {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font-family: var(--fonte-titulo);
+  font-weight: 600;
+  font-size: clamp(28px, 9vw, 40px);
+  line-height: 1.1;
+  color: var(--dourado-claro);
+}
+.assistir .resumo strong { font-size: 24px; }
+
+/* ---------- Telas pequenas (até ~360 px) e celular deitado ---------- */
+@media (max-width: 380px) {
+  body.celular { padding-inline: 12px; }
+  .cel-topo h1 { font-size: 30px; }
+  .marcar { gap: 8px; }
+  .marcar input { height: 58px; font-size: 26px; }
+  .marcar .botao { min-height: 58px; padding: 0 16px; }
+  .cartao { padding: 14px; }
+  .passo h2 { font-size: 25px; }
+  .veredito strong { font-size: 28px; }
+  .acoes { gap: 8px; }
+  .botao { padding: 0 12px; font-size: 14px; }
+}
+@media (max-width: 340px) {
+  .acoes { grid-template-columns: 1fr; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  body.celular { max-width: 720px; }
+  .ao-vivo { margin-bottom: 10px; }
+}

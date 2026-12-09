@@ -56,17 +56,17 @@ body.tv {
 .selo-revisao {
   position: absolute;
   top: 1.8vh;
-  left: 50%;
+  left: 55%;
   transform: translateX(-50%);
   display: inline-flex;
   align-items: center;
-  gap: 1.4vh;
-  padding: 1.1vh 2.8vh;
+  gap: 1.2vh;
+  padding: 0.9vh 2.2vh;
   border: 0.35vh solid #fff;
   border-radius: 999px;
   background: #d90429;
   color: #fff;
-  font: 800 3vh var(--fonte);
+  font: 800 2.2vh var(--fonte);
   letter-spacing: 0.05em;
   text-transform: uppercase;
   white-space: nowrap;
@@ -330,3 +330,27 @@ body.tv {
   box-shadow: 0 0 6vh rgba(201, 168, 92, 0.5);
 }
 .vitoria-foto[hidden] { display: none; }
+
+/* ---------- QR code "Acompanhe no celular" ----------
+   Fica no cabeçalho, entre o título e o selo/últimos (nunca sobre o tabuleiro). Cartão branco com a zona
+   de silêncio que o leitor de QR precisa; tamanhos em vh para escalar com a TV. */
+.qr-acompanhe {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9vh;
+  margin-right: auto;
+  margin-left: 1vw;
+  text-align: center;
+}
+.qr-codigo {
+  flex: none;
+  width: 12vh;
+  height: 12vh;
+  padding: 0.4vh;
+  border-radius: 0.9vh;
+  background: #fff;
+  box-shadow: 0 0 2.4vh rgba(0, 0, 0, 0.45);
+}
+.qr-codigo svg { display: block; width: 100%; height: 100%; }
+.qr-acompanhe .rotulo { font-size: 1.3vh; line-height: 1.45; letter-spacing: 0.18em; }

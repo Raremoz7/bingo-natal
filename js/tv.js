@@ -1,9 +1,9 @@
 // Tela pública (TV): só lê o estado e anima cada número novo.
 import { ouvir } from './estado.js';
-import { diferenca, ultimos, criarRastreioRevisao } from './logica.js';
+import { diferenca, ultimos, criarRastreioRevisao, urlDeAcompanhamento } from './logica.js';
 import { criarTabuleiro } from './tabuleiro.js';
 import { criarCelebracao } from './vitoria.js';
-import { mostrarAvisoDeModo, ligarIndicadorDeConexao, esperar } from './comum.js';
+import { mostrarAvisoDeModo, ligarIndicadorDeConexao, esperar, desenharQr } from './comum.js';
 
 const movimentoReduzido = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Durações (ms). A URL aceita ?rapido=1 para testes automatizados.
@@ -305,6 +305,11 @@ document.getElementById('telaCheia').addEventListener('click', async () => {
   try { await document.documentElement.requestFullscreen(); } catch { /* ignora */ }
   manterTelaLigada();
 });
+
+// QR code: o celular de quem quiser abre a página de acompanhamento (só leitura).
+const urlAcompanhar = urlDeAcompanhamento(location.href);
+desenharQr(document.getElementById('qrCodigo'), urlAcompanhar);
+document.getElementById('qrAcompanhe').title = urlAcompanhar;
 
 iniciarNeve();
 manterTelaLigada();

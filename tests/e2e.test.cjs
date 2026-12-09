@@ -344,6 +344,76 @@ test('TV mostra "Cartela em revisão" sem tampar o tabuleiro e some ao sair', as
   await tv.waitForSelector('#revisao[hidden]', { state: 'attached', timeout: 3000 });
 });
 
+test('TV mostra o QR do acompanhamento sem invadir o tabuleiro nem o selo de revisão', async () => {
+  const URL_ESPERADA = 'https://raremoz7.github.io/bingo-natal/assistir.html';
+  assert.equal(await tv.getAttribute('#qrAcompanhe', 'title'), URL_ESPERADA);
+  assert.equal(await tv.locator('#qrCodigo svg').count(), 1);
+  const caixa = (p, sel) => p.$eval(sel, (e) => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom }; });
+  const tabuleiro = await caixa(tv, '#tabuleiro');
+  const qr = await caixa(tv, '#qrAcompanhe');
+  assert.ok(qr.b <= tabuleiro.t, 'QR invade o tabuleiro');
+  assert.ok(qr.r - qr.l >= 100, 'QR pequeno demais para ler da sala');
+  // com o selo vermelho visível, nada se sobrepõe
+  const c = await contexto.newPage();
+  await c.setViewportSize({ width: 390, height: 844 });
+  await c.goto(`${BASE}/conferir.html${Q}`);
+  await tv.waitForSelector('#revisao:not([hidden])', { timeout: 3000 });
+  const selo = await caixa(tv, '#revisao');
+  const ultimos = await caixa(tv, '.ultimos-area');
+  assert.ok(selo.l >= qr.r, `selo (${selo.l}) sobre o QR (${qr.r})`);
+  assert.ok(selo.r <= ultimos.l, `selo (${selo.r}) sobre os últimos (${ultimos.l})`);
+  await c.close();
+  await tv.waitForSelector('#revisao[hidden]', { state: 'attached', timeout: 3000 });
+});
+
+test('QR da TV decodifica para a página de acompanhamento (se jsqr/pngjs estiverem instalados)', async (t) => {
+  let jsQR, PNG;
+  try { jsQR = require('jsqr'); ({ PNG } = require('pngjs')); } catch { return t.skip('jsqr/pngjs não instalados'); }
+  const png = PNG.sync.read(await tv.locator('#qrCodigo').screenshot());
+  const lido = jsQR(new Uint8ClampedArray(png.data), png.width, png.height);
+  assert.equal(lido?.data, 'https://raremoz7.github.io/bingo-natal/assistir.html');
+});
+
+test('acompanhamento no celular: só leitura, acompanha o jogo e mostra a vitória', async () => {
+  const a = await contexto.newPage();
+  a.on('pageerror', (e) => erros.push(`assistir: ${e.message}`));
+  await a.setViewportSize({ width: 320, height: 568 });
+  await a.goto(`${BASE}/assistir.html${Q}`);
+  // nenhum controle: sem botões, campos ou links
+  assert.equal(await a.locator('button, input, textarea, select, a').count(), 0);
+  // sem rolagem horizontal em tela pequena
+  assert.equal(await a.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  const antes = Number(await a.textContent('#contagem'));
+  await marcarPeloCampo(91);
+  await a.waitForFunction((n) => Number(document.getElementById('contagem').textContent) === n, antes + 1, { timeout: 3000 });
+  assert.equal(await a.textContent('#ultimo'), '91');
+  assert.equal(await a.locator('.casa.sorteado[data-n="91"]').count(), 1);
+  assert.equal(await a.isHidden('#vitoria'), true);
+  // vitória anunciada aparece com o nome
+  await ctl.evaluate(() => {
+    const j = JSON.parse(localStorage.getItem('bingo-natal:jogo'));
+    j.vitoria = { nome: 'Vovó Zélia', id: 'teste-1' };
+    localStorage.setItem('bingo-natal:jogo', JSON.stringify(j));
+    new BroadcastChannel('bingo-natal:jogo').postMessage('mudou');
+  });
+  await a.waitForSelector('#vitoria:not([hidden])', { timeout: 3000 });
+  assert.equal(await a.textContent('#vitoriaNome'), 'Vovó Zélia');
+  await a.screenshot({ path: 'capturas/assistir.png', fullPage: true });
+  await a.close();
+  await ctl.click('#novaRodada'); // limpa para os testes seguintes
+  await tv.waitForTimeout(400);
+});
+
+test('telas de celular não rolam na horizontal em 320 px', async () => {
+  const p = await contexto.newPage();
+  await p.setViewportSize({ width: 320, height: 568 });
+  for (const pg of ['assistir', 'controle', 'conferir', 'convidados']) {
+    await p.goto(`${BASE}/${pg}.html${Q}`);
+    assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `${pg} rola na horizontal`);
+  }
+  await p.close();
+});
+
 test('nenhum erro de JavaScript nas páginas', () => {
   assert.deepEqual(erros, []);
 });

@@ -1,6 +1,7 @@
 // Pequenos utilitários de interface usados pelas três páginas.
 import { modo, configAusente, ouvirConexao } from './estado.js';
 import { fotoValida } from './logica.js';
+import qrcode from './vendor/qrcode.mjs';
 
 export function mostrarAvisoDeModo() {
   if (modo !== 'local') return;
@@ -50,4 +51,20 @@ export function reduzirFoto(arquivo, lado = 320) {
     img.onerror = () => { URL.revokeObjectURL(url); falha(new Error('imagem inválida')); };
     img.src = url;
   });
+}
+
+/** Desenha o QR code (SVG, vetorial: nítido em qualquer tamanho) dentro de `container`. */
+export function desenharQr(container, texto) {
+  const qr = qrcode(0, 'M'); // tipo 0 = escolhe o menor tamanho que couber; correção "M" (~15%)
+  qr.addData(texto);
+  qr.make();
+  const n = qr.getModuleCount();
+  const margem = 2; // zona de silêncio (mínimo recomendado: 4 módulos; o cartão branco em volta completa)
+  let d = '';
+  for (let r = 0; r < n; r++) {
+    for (let c = 0; c < n; c++) if (qr.isDark(r, c)) d += `M${c + margem} ${r + margem}h1v1h-1z`;
+  }
+  const lado = n + margem * 2;
+  container.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${lado} ${lado}" shape-rendering="crispEdges" role="img" aria-label="QR code para acompanhar o bingo no celular"><rect width="${lado}" height="${lado}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
+  return n;
 }
