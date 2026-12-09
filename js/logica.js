@@ -124,6 +124,12 @@ export function fotoValida(f) {
   return typeof f === 'string' && f.startsWith('data:image/jpeg;base64,') && f.length <= 80000;
 }
 
+/** Foto da vitória: a tirada na hora tem prioridade sobre a cadastrada antes do jogo. */
+export function escolherFoto(naHora, cadastrada) {
+  if (fotoValida(naHora)) return naHora;
+  return fotoValida(cadastrada) ? cadastrada : null;
+}
+
 /** Chave para comparar nomes: sem acento, sem maiúsculas, espaços únicos. */
 export function chaveNome(nome) {
   return limparNome(nome).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();

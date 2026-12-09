@@ -1,7 +1,7 @@
 // Conferência de cartela: foto → OCR (Tesseract.js, no próprio aparelho) → revisão → resultado ao vivo.
-import { ouvir, anunciarVitoria, ouvirConvidados, fotoDoConvidado } from './estado.js';
-import { validarNumero, extrairNumeros, conferir, limiarOtsu } from './logica.js';
-import { mostrarAvisoDeModo } from './comum.js';
+import { ouvir, anunciarVitoria, encerrarVitoria, ouvirConvidados, fotoDoConvidado } from './estado.js';
+import { validarNumero, extrairNumeros, conferir, limiarOtsu, escolherFoto } from './logica.js';
+import { mostrarAvisoDeModo, reduzirFoto } from './comum.js';
 
 const TESSERACT_URL = 'https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/tesseract.esm.min.js';
 
@@ -14,6 +14,8 @@ let cartela = [];        // números da cartela (após revisão)
 let sorteados = [];
 let worker = null;
 let anunciado = false;   // já anunciou esta cartela na TV
+let fotoNaHora = null;   // foto tirada na hora (só em memória; vai ao banco apenas no anúncio)
+let posando = false;     // vitória anunciada, TV parada esperando o Continuar
 let urlFoto = null;      // foto atual, mostrada também na revisão
 
 function trocarFoto(url) {
@@ -194,8 +196,8 @@ function desenharResultado() {
     ? `<strong>Cartela completa</strong><span>Todos os ${cartela.length} números já saíram.</span>`
     : `<strong>Falta${r.falta.length > 1 ? 'm' : ''} ${r.falta.length}</strong><span>${r.falta.join(' · ')}</span>`;
   const s = new Set(r.saiu);
-  $('formVitoria').hidden = !r.completa;
-  if (!r.completa) anunciado = false;
+  $('formVitoria').hidden = !r.completa || posando;
+  if (!r.completa) { anunciado = false; limparFotoNaHora(); }
   $('fichasResultado').innerHTML = cartela
     .map((n) => `<li class="ficha ${s.has(n) ? 'saiu' : 'falta'}"><span>${n}</span></li>`)
     .join('');
@@ -211,14 +213,66 @@ $('formVitoria').addEventListener('submit', async (e) => {
   msg.textContent = 'Enviando…';
   msg.dataset.tipo = 'info';
   try {
-    const foto = await fotoDoConvidado($('campoNome').value); // null se não houver cadastro
+    const foto = escolherFoto(fotoNaHora, await fotoDoConvidado($('campoNome').value));
     await anunciarVitoria($('campoNome').value, foto);
     anunciado = true;
-    msg.textContent = foto ? 'Anunciado na TV com foto! 🎉' : 'Anunciado na TV! 🎉';
-    msg.dataset.tipo = 'ok';
+    msg.textContent = '';
+    definirPosando(true);
   } catch (erro) {
     console.error(erro);
     msg.textContent = 'Não consegui enviar. Verifique a internet.';
+    msg.dataset.tipo = 'erro';
+  }
+  botao.disabled = false;
+});
+
+// ---------- foto na hora e botão Continuar ----------
+function limparFotoNaHora() {
+  fotoNaHora = null;
+  $('previaNaHora').hidden = true;
+  $('tirarFotoRemover').hidden = true;
+  $('rotuloNaHora').textContent = '📷 Tirar foto na hora';
+}
+
+function definirPosando(valor) {
+  posando = valor;
+  $('posando').hidden = !valor;
+  $('formVitoria').hidden = valor || $('veredito').classList.contains('incompleta');
+  if (!valor) limparFotoNaHora();
+}
+
+$('arquivoNaHora').addEventListener('change', async (e) => {
+  const arquivo = e.target.files?.[0];
+  e.target.value = '';
+  if (!arquivo) return;
+  const msg = $('msgVitoria');
+  try {
+    fotoNaHora = await reduzirFoto(arquivo, 400);
+    $('previaNaHora').src = fotoNaHora;
+    $('previaNaHora').hidden = false;
+    $('tirarFotoRemover').hidden = false;
+    $('rotuloNaHora').textContent = '📷 Tirar outra';
+    msg.textContent = '';
+  } catch {
+    msg.textContent = 'Não consegui abrir essa foto. Tente de novo.';
+    msg.dataset.tipo = 'erro';
+  }
+});
+$('tirarFotoRemover').addEventListener('click', limparFotoNaHora);
+
+$('botaoContinuar').addEventListener('click', async () => {
+  const msg = $('msgContinuar');
+  const botao = $('botaoContinuar');
+  botao.disabled = true;
+  msg.textContent = 'Enviando…';
+  msg.dataset.tipo = 'info';
+  try {
+    await encerrarVitoria();
+    msg.textContent = '';
+    definirPosando(false);
+  } catch (erro) {
+    console.error(erro);
+    msg.textContent = 'Não consegui continuar. Verifique a internet.';
     msg.dataset.tipo = 'erro';
   }
   botao.disabled = false;
@@ -228,6 +282,7 @@ $('editar').addEventListener('click', mostrarRevisao);
 $('outra').addEventListener('click', () => {
   cartela = [];
   anunciado = false;
+  definirPosando(false);
   $('campoNome').value = '';
   $('msgVitoria').textContent = '';
   mostrarPasso('foto');
@@ -235,6 +290,8 @@ $('outra').addEventListener('click', () => {
 
 ouvir((estado) => {
   sorteados = estado.sorteados;
+  // Nova rodada (ou outro aparelho apertou Continuar): a TV já fechou, então o aviso some.
+  if (posando && !estado.vitoria) definirPosando(false);
   if (!passos.resultado.hidden) desenharResultado();
 });
 

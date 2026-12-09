@@ -141,6 +141,14 @@ export async function anunciarVitoria(nome, foto = null) {
   return true;
 }
 
+/**
+ * Encerra a comemoração na TV (botão Continuar do celular).
+ * Apaga o anúncio inteiro do banco, inclusive a foto tirada na hora.
+ */
+export async function encerrarVitoria() {
+  await (await motorPronto).transacao((j) => ({ ...j, vitoria: null }));
+}
+
 // ---------- convidados (nome + foto cadastrados antes do jogo) ----------
 export async function ouvirConvidados(cb) { return (await motorPronto).ouvirConvidados(cb); }
 
