@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a1d15">
+  <title>Convidados · Bingo de Natal</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='44' fill='%23e5d1aa' stroke='%23c9a85c' stroke-width='6'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Manrope:wght@500;600;700;800&display=swap">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/celular.css">
+</head>
+<body class="celular">
+  <header class="cel-topo">
+    <div>
+      <span class="rotulo">Bingo de Natal</span>
+      <h1>Convidados</h1>
+    </div>
+    <a id="voltar" class="voltar" href="controle.html">← Controle</a>
+  </header>
+
+  <section class="cartao">
+    <span class="rotulo">Cadastrar</span>
+    <h2>Nome e foto</h2>
+    <p>Cadastre antes do jogo. Quando alguém ganhar, a TV mostra a foto cadastrada para o nome digitado. Sem foto, aparece só o nome.</p>
+    <form id="formConvidado" class="vitoria-form" autocomplete="off">
+      <input id="campoNomeConvidado" class="campo-texto" type="text" maxlength="30" placeholder="Nome" required>
+      <div class="foto-linha">
+        <img id="previaConvidado" class="avatar" alt="" hidden>
+        <label class="botao" for="arquivoConvidado">Escolher foto</label>
+        <input id="arquivoConvidado" type="file" accept="image/*" hidden>
+      </div>
+      <button type="submit" class="botao primario largo">Salvar convidado</button>
+      <p id="msgConvidado" class="mensagem" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <section class="cartao">
+    <span class="rotulo">Lista</span>
+    <h2><span id="totalConvidados">0</span> convidados</h2>
+    <ul id="listaConvidados" class="lista-convidados"></ul>
+  </section>
+
+  <script type="module" src="js/convidados.js"></script>
+</body>
+</html>

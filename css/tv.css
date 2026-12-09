@@ -283,3 +283,12 @@ body.tv {
   cursor: pointer;
 }
 .botao-som[hidden] { display: none; }
+.vitoria-foto {
+  width: 30vh;
+  height: 30vh;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 0.8vh solid var(--dourado);
+  box-shadow: 0 0 6vh rgba(201, 168, 92, 0.5);
+}
+.vitoria-foto[hidden] { display: none; }

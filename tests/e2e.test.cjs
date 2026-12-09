@@ -209,6 +209,44 @@ test('controle mostra "Salvando…" ao gravar e confirma depois', async () => {
   await ctl.waitForFunction(() => /77 marcado/.test(document.getElementById('mensagem').textContent), null, { timeout: 3000 });
 });
 
+test('convidado com foto cadastrada aparece na TV; sem cadastro, só o nome', async () => {
+  const c = await contexto.newPage();
+  c.on('pageerror', (e) => erros.push(`convidados: ${e.message}`));
+  c.on('dialog', (d) => d.accept());
+  await c.setViewportSize({ width: 390, height: 844 });
+  await c.goto(`${BASE}/convidados.html${Q}`);
+  await c.evaluate(() => localStorage.removeItem('bingo-natal:convidados'));
+  await c.reload();
+  // PNG 2x2 gerado no navegador vira JPEG reduzido pelo cadastro
+  const png = await c.evaluate(() => {
+    const k = document.createElement('canvas'); k.width = k.height = 4;
+    const x = k.getContext('2d'); x.fillStyle = '#c33'; x.fillRect(0, 0, 4, 4);
+    return k.toDataURL('image/png').split(',')[1];
+  });
+  await c.setInputFiles('#arquivoConvidado', { name: 'f.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') });
+  await c.waitForSelector('#previaConvidado:not([hidden])');
+  await c.fill('#campoNomeConvidado', 'Vovó Ana');
+  await c.click('#formConvidado button[type=submit]');
+  await c.waitForSelector('#listaConvidados li');
+  assert.match(await c.textContent('#listaConvidados'), /Vovó Ana/);
+
+  const anunciar = async (nome) => {
+    await ctl.click('#novaRodada');
+    await tv.waitForTimeout(300);
+    await c.evaluate(async (n) => {
+      const m = await import('/js/estado.js');
+      await m.anunciarVitoria(n, await m.fotoDoConvidado(n));
+    }, nome);
+    await tv.waitForSelector('#vitoria:not([hidden])', { timeout: 3000 });
+  };
+  await anunciar('vovo ana'); // acento e caixa não atrapalham
+  assert.equal(await tv.isVisible('#vitoriaFoto'), true);
+  await tv.screenshot({ path: 'capturas/vitoria-foto.png' });
+  await anunciar('Fulano');
+  assert.equal(await tv.isVisible('#vitoriaFoto'), false);
+  await c.close();
+});
+
 test('nenhum erro de JavaScript nas páginas', () => {
   assert.deepEqual(erros, []);
 });

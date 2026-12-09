@@ -16,6 +16,7 @@ const freq = (midi) => 440 * 2 ** ((midi - 69) / 12);
 export function criarCelebracao({ movimentoReduzido = false, rapido = false } = {}) {
   const el = document.getElementById('vitoria');
   const nomeEl = document.getElementById('vitoriaNome');
+  const fotoEl = document.getElementById('vitoriaFoto');
   const avisoSom = document.getElementById('vitoriaSom');
   const botaoSom = document.getElementById('ativarSom');
   const canvas = document.getElementById('confete');
@@ -132,10 +133,13 @@ export function criarCelebracao({ movimentoReduzido = false, rapido = false } = 
   }
 
   // ---------- abrir / fechar ----------
-  function mostrar(nome) {
+  function mostrar(nome, foto = null) {
     nomeEl.textContent = nome;
+    fotoEl.hidden = !foto;
+    if (foto) fotoEl.src = foto;
     // Ajusta o tamanho para o nome caber na largura da tela.
-    nomeEl.style.fontSize = `${Math.min(16, 280 / Math.max(nome.length, 8))}vh`;
+    el.classList.toggle('com-foto', Boolean(foto));
+    nomeEl.style.fontSize = `${Math.min(foto ? 11 : 16, 280 / Math.max(nome.length, 8))}vh`;
     el.hidden = false;
     atualizarAvisos();
     cancelAnimationFrame(quadro);

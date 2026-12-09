@@ -115,5 +115,31 @@ export function normalizarVitoria(v) {
   const nome = limparNome(v.nome);
   const id = typeof v.id === 'string' ? v.id.slice(0, 60) : '';
   if (!nome || !id) return null;
-  return { nome, id };
+  const foto = fotoValida(v.foto) ? v.foto : null;
+  return foto ? { nome, id, foto } : { nome, id };
+}
+
+/** Foto aceita: JPEG em data URL, pequeno (as fotos são reduzidas no celular antes de enviar). */
+export function fotoValida(f) {
+  return typeof f === 'string' && f.startsWith('data:image/jpeg;base64,') && f.length <= 80000;
+}
+
+/** Chave para comparar nomes: sem acento, sem maiúsculas, espaços únicos. */
+export function chaveNome(nome) {
+  return limparNome(nome).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+}
+
+/** Normaliza a lista de convidados (objeto id → {nome, foto}) em array ordenado por nome. */
+export function normalizarConvidados(valor) {
+  if (!valor || typeof valor !== 'object') return [];
+  return Object.entries(valor)
+    .map(([id, c]) => ({ id, nome: limparNome(c?.nome), foto: fotoValida(c?.foto) ? c.foto : null }))
+    .filter((c) => c.nome)
+    .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+}
+
+/** Acha o convidado pelo nome (ignorando acento e maiúsculas). */
+export function acharConvidado(lista, nome) {
+  const k = chaveNome(nome);
+  return k ? lista.find((c) => chaveNome(c.nome) === k) ?? null : null;
 }

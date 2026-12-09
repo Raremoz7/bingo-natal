@@ -1,5 +1,5 @@
 // Conferência de cartela: foto → OCR (Tesseract.js, no próprio aparelho) → revisão → resultado ao vivo.
-import { ouvir, anunciarVitoria } from './estado.js';
+import { ouvir, anunciarVitoria, ouvirConvidados, fotoDoConvidado } from './estado.js';
 import { validarNumero, extrairNumeros, conferir, limiarOtsu } from './logica.js';
 import { mostrarAvisoDeModo } from './comum.js';
 
@@ -211,9 +211,10 @@ $('formVitoria').addEventListener('submit', async (e) => {
   msg.textContent = 'Enviando…';
   msg.dataset.tipo = 'info';
   try {
-    await anunciarVitoria($('campoNome').value);
+    const foto = await fotoDoConvidado($('campoNome').value); // null se não houver cadastro
+    await anunciarVitoria($('campoNome').value, foto);
     anunciado = true;
-    msg.textContent = 'Anunciado na TV! 🎉';
+    msg.textContent = foto ? 'Anunciado na TV com foto! 🎉' : 'Anunciado na TV! 🎉';
     msg.dataset.tipo = 'ok';
   } catch (erro) {
     console.error(erro);
@@ -235,6 +236,11 @@ $('outra').addEventListener('click', () => {
 ouvir((estado) => {
   sorteados = estado.sorteados;
   if (!passos.resultado.hidden) desenharResultado();
+});
+
+ouvirConvidados((lista) => {
+  $('listaNomes').innerHTML = '';
+  for (const c of lista) $('listaNomes').appendChild(new Option(c.nome));
 });
 
 $('voltar').href = `controle.html${location.search}`;

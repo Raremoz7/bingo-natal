@@ -112,6 +112,7 @@ ouvir((novo) => {
 
 // Mantém ?modo=local ao navegar para a conferência.
 document.getElementById('linkConferir').href = `conferir.html${location.search}`;
+document.getElementById('linkConvidados').href = `convidados.html${location.search}`;
 
 mostrarAvisoDeModo();
 ligarIndicadorDeConexao(document.getElementById('conexao'), { sempreVisivel: true });

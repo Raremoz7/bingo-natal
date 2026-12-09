@@ -58,7 +58,7 @@ Um site para deixar na TV durante o bingo. Ele mostra o tabuleiro de 1 a 100 (20
 Quando a conferência dá **cartela completa**, `conferir.html` pede o nome de quem ganhou. Ao tocar em **Anunciar na TV**, a TV mostra o nome com confete e uma musiquinha de Natal (Jingle Bells, sintetizada no navegador). Nova rodada fecha a comemoração.
 
 - **Som na TV:** navegadores de TV bloqueiam áudio até haver uma interação. Aperte **OK** no controle da TV (ou clique) uma vez antes do jogo, ou use o botão **Ativar som** no canto. Sem isso a comemoração aparece, só sem som.
-- A foto da pessoa ainda não existe: por enquanto a comemoração mostra só o nome.
+- **Fotos:** cadastre antes do jogo em `convidados.html` (botão "Convidados e fotos" no controle). A foto é recortada em quadrado e reduzida no celular. Ao anunciar uma vitória, se o nome digitado (sem diferenciar acento ou maiúsculas) estiver cadastrado, a TV mostra a foto; senão, só o nome. Os cadastros ficam em `/convidados` no Firebase, então as regras do banco precisam permitir esse nó (hoje só `/jogo` é citado).
 
 ## Conferir cartela por foto — limitações
 

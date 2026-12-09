@@ -100,7 +100,7 @@ ouvir((novo) => {
 
   if (novo.vitoria && novo.vitoria.id !== vitoriaVista) {
     vitoriaVista = novo.vitoria.id;
-    celebracao.mostrar(novo.vitoria.nome);
+    celebracao.mostrar(novo.vitoria.nome, novo.vitoria.foto ?? null);
   } else if (!novo.vitoria) {
     vitoriaVista = null;
     celebracao.esconder();

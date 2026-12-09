@@ -4,6 +4,7 @@ import {
   validarNumero, normalizarLista, adicionar, remover, desfazer,
   diferenca, ultimos, extrairNumeros, conferir, limiarOtsu,
   limparNome, normalizarVitoria, NOME_MAX,
+  chaveNome, normalizarConvidados, acharConvidado, fotoValida,
 } from '../js/logica.js';
 
 test('validarNumero aceita 1..100', () => {
@@ -86,4 +87,27 @@ test('normalizarVitoria aceita só nome + id válidos', () => {
   for (const v of [null, undefined, 'x', {}, { nome: 'Ana' }, { id: 'a1' }, { nome: '  ', id: 'a1' }]) {
     assert.equal(normalizarVitoria(v), null);
   }
+});
+
+const FOTO = 'data:image/jpeg;base64,/9j/AAAA';
+
+test('normalizarVitoria mantém só foto JPEG válida', () => {
+  assert.deepEqual(normalizarVitoria({ nome: 'Ana', id: 'a', foto: FOTO }), { nome: 'Ana', id: 'a', foto: FOTO });
+  assert.deepEqual(normalizarVitoria({ nome: 'Ana', id: 'a', foto: 'http://x/y.png' }), { nome: 'Ana', id: 'a' });
+  assert.equal(fotoValida(FOTO + 'x'.repeat(80000)), false);
+});
+
+test('chaveNome ignora acento, caixa e espaços', () => {
+  assert.equal(chaveNome('  JOSÉ   da Silva '), 'jose da silva');
+});
+
+test('normalizarConvidados ordena e descarta lixo; acharConvidado casa nomes', () => {
+  const lista = normalizarConvidados({
+    b: { nome: 'Zé', foto: FOTO }, a: { nome: 'Ana' }, c: { nome: '  ' }, d: null,
+  });
+  assert.deepEqual(lista.map((c) => c.nome), ['Ana', 'Zé']);
+  assert.equal(acharConvidado(lista, 'ze').id, 'b');
+  assert.equal(acharConvidado(lista, 'Ana').foto, null);
+  assert.equal(acharConvidado(lista, 'Rui'), null);
+  assert.equal(acharConvidado(lista, ''), null);
 });
