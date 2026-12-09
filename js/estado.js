@@ -2,7 +2,7 @@
 //  - firebase: Realtime Database (TV e celular em aparelhos diferentes)
 //  - local: localStorage + BroadcastChannel (abas do mesmo navegador; testes/demonstração)
 import { firebaseConfig } from './config.js';
-import { normalizarLista, adicionar, remover, desfazer } from './logica.js';
+import { normalizarLista, adicionar, remover, desfazer, limparNome, normalizarVitoria } from './logica.js';
 
 const FIREBASE_VERSAO = '13.4.0';
 const CHAVE_LOCAL = 'bingo-natal:jogo';
@@ -16,6 +16,7 @@ function normalizarJogo(v) {
   return {
     sorteados: normalizarLista(v?.sorteados),
     rodada: Number.isInteger(v?.rodada) && v.rodada > 0 ? v.rodada : 1,
+    vitoria: normalizarVitoria(v?.vitoria), // null quando ninguém ganhou na rodada
   };
 }
 
@@ -94,4 +95,13 @@ export async function desfazerUltimo() {
 
 export async function novaRodada() {
   await (await motorPronto).transacao((j) => ({ sorteados: [], rodada: j.rodada + 1 }));
+}
+
+/** Anuncia na TV que `nome` ganhou a rodada. Retorna false se o nome for vazio. */
+export async function anunciarVitoria(nome) {
+  const limpo = limparNome(nome);
+  if (!limpo) return false;
+  const id = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  await (await motorPronto).transacao((j) => ({ ...j, vitoria: { nome: limpo, id } }));
+  return true;
 }

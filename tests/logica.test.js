@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   validarNumero, normalizarLista, adicionar, remover, desfazer,
   diferenca, ultimos, extrairNumeros, conferir, limiarOtsu,
+  limparNome, normalizarVitoria, NOME_MAX,
 } from '../js/logica.js';
 
 test('validarNumero aceita 1..100', () => {
@@ -72,4 +73,17 @@ test('limiarOtsu separa dois grupos de tons', () => {
   h[220] = 1500; // papel
   const t = limiarOtsu(h);
   assert.ok(t >= 30 && t < 220, `limiar ${t}`);
+});
+
+test('limparNome tira espaços repetidos e corta no limite', () => {
+  assert.equal(limparNome('  Tia   Maria '), 'Tia Maria');
+  assert.equal(limparNome(null), '');
+  assert.equal(limparNome('x'.repeat(100)).length, NOME_MAX);
+});
+
+test('normalizarVitoria aceita só nome + id válidos', () => {
+  assert.deepEqual(normalizarVitoria({ nome: ' Ana ', id: 'a1' }), { nome: 'Ana', id: 'a1' });
+  for (const v of [null, undefined, 'x', {}, { nome: 'Ana' }, { id: 'a1' }, { nome: '  ', id: 'a1' }]) {
+    assert.equal(normalizarVitoria(v), null);
+  }
 });

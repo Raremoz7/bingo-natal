@@ -101,3 +101,19 @@ export function limiarOtsu(histograma) {
   }
   return limiar;
 }
+
+export const NOME_MAX = 30;
+
+/** Limpa o nome digitado: tira espaços repetidos e corta no limite. Retorna '' se vazio. */
+export function limparNome(valor) {
+  return String(valor ?? '').replace(/\s+/g, ' ').trim().slice(0, NOME_MAX);
+}
+
+/** Normaliza o anúncio de vitória vindo do banco. Retorna null se inválido. */
+export function normalizarVitoria(v) {
+  if (!v || typeof v !== 'object') return null;
+  const nome = limparNome(v.nome);
+  const id = typeof v.id === 'string' ? v.id.slice(0, 60) : '';
+  if (!nome || !id) return null;
+  return { nome, id };
+}

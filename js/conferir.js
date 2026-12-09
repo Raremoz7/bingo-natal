@@ -1,5 +1,5 @@
 // Conferência de cartela: foto → OCR (Tesseract.js, no próprio aparelho) → revisão → resultado ao vivo.
-import { ouvir } from './estado.js';
+import { ouvir, anunciarVitoria } from './estado.js';
 import { validarNumero, extrairNumeros, conferir, limiarOtsu } from './logica.js';
 import { mostrarAvisoDeModo } from './comum.js';
 
@@ -13,6 +13,7 @@ const passos = {
 let cartela = [];        // números da cartela (após revisão)
 let sorteados = [];
 let worker = null;
+let anunciado = false;   // já anunciou esta cartela na TV
 let urlFoto = null;      // foto atual, mostrada também na revisão
 
 function trocarFoto(url) {
@@ -137,7 +138,11 @@ function desenharFichasRevisao() {
     const li = document.createElement('li');
     li.className = 'ficha';
     li.innerHTML = `<span role="button" tabindex="0" title="Corrigir">${n}</span><button type="button" aria-label="Remover ${n}">×</button>`;
-    li.querySelector('span').addEventListener('click', () => corrigir(i));
+    const ficha = li.querySelector('span');
+    ficha.addEventListener('click', () => corrigir(i));
+    ficha.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); corrigir(i); }
+    });
     li.querySelector('button').addEventListener('click', () => {
       cartela.splice(i, 1);
       desenharFichasRevisao();
@@ -189,13 +194,43 @@ function desenharResultado() {
     ? `<strong>Cartela completa</strong><span>Todos os ${cartela.length} números já saíram.</span>`
     : `<strong>Falta${r.falta.length > 1 ? 'm' : ''} ${r.falta.length}</strong><span>${r.falta.join(' · ')}</span>`;
   const s = new Set(r.saiu);
+  $('formVitoria').hidden = !r.completa;
+  if (!r.completa) anunciado = false;
   $('fichasResultado').innerHTML = cartela
     .map((n) => `<li class="ficha ${s.has(n) ? 'saiu' : 'falta'}"><span>${n}</span></li>`)
     .join('');
 }
 
+$('formVitoria').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const msg = $('msgVitoria');
+  const botao = $('botaoAnunciar');
+  if (!$('campoNome').value.trim()) { msg.textContent = 'Digite o nome de quem ganhou'; msg.dataset.tipo = 'erro'; return; }
+  if (anunciado && !confirm('Já anunciei esta vitória. Anunciar de novo?')) return;
+  botao.disabled = true;
+  msg.textContent = 'Enviando…';
+  msg.dataset.tipo = 'info';
+  try {
+    await anunciarVitoria($('campoNome').value);
+    anunciado = true;
+    msg.textContent = 'Anunciado na TV! 🎉';
+    msg.dataset.tipo = 'ok';
+  } catch (erro) {
+    console.error(erro);
+    msg.textContent = 'Não consegui enviar. Verifique a internet.';
+    msg.dataset.tipo = 'erro';
+  }
+  botao.disabled = false;
+});
+
 $('editar').addEventListener('click', mostrarRevisao);
-$('outra').addEventListener('click', () => { cartela = []; mostrarPasso('foto'); });
+$('outra').addEventListener('click', () => {
+  cartela = [];
+  anunciado = false;
+  $('campoNome').value = '';
+  $('msgVitoria').textContent = '';
+  mostrarPasso('foto');
+});
 
 ouvir((estado) => {
   sorteados = estado.sorteados;
