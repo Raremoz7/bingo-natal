@@ -2,6 +2,7 @@
 import { ouvir } from './estado.js';
 import { diferenca, ultimos } from './logica.js';
 import { criarTabuleiro } from './tabuleiro.js';
+import { criarCelebracao } from './vitoria.js';
 import { mostrarAvisoDeModo, ligarIndicadorDeConexao, esperar } from './comum.js';
 
 const movimentoReduzido = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -27,6 +28,9 @@ const fila = [];              // números esperando animação
 const pendentes = new Set();  // números já sorteados mas ainda sem pedra (na fila ou animando)
 let animando = false;
 let geracao = 0;              // muda a cada nova rodada para abortar animações em curso
+
+const celebracao = criarCelebracao({ movimentoReduzido, rapido: RAPIDO });
+let vitoriaVista;             // id da última vitória já tratada (undefined até o 1º carregamento)
 
 let naFaixa = null;           // números exibidos no topo (null até o 1º desenho)
 
@@ -76,15 +80,30 @@ ouvir((novo) => {
   const anterior = estado;
   estado = novo;
 
-  if (!anterior) { desenhar(); document.body.dataset.ocioso = 'sim'; return; } // 1º carregamento: sem animação
+  if (!anterior) { // 1º carregamento: sem animação (uma vitória antiga não toca de novo)
+    vitoriaVista = novo.vitoria?.id ?? null;
+    desenhar();
+    document.body.dataset.ocioso = 'sim';
+    return;
+  }
 
   if (novo.rodada !== anterior.rodada) {
     fila.length = 0;
     pendentes.clear();
     abortarAnimacao();
+    celebracao.esconder();
+    vitoriaVista = novo.vitoria?.id ?? null;
     mostrarFaixa('Nova rodada');
     desenhar();
     return;
+  }
+
+  if (novo.vitoria && novo.vitoria.id !== vitoriaVista) {
+    vitoriaVista = novo.vitoria.id;
+    celebracao.mostrar(novo.vitoria.nome, novo.vitoria.foto ?? null);
+  } else if (!novo.vitoria) {
+    vitoriaVista = null;
+    celebracao.esconder();
   }
 
   const { adicionados, removidos } = diferenca(anterior.sorteados, novo.sorteados);
@@ -108,7 +127,10 @@ async function processarFila() {
   while (fila.length) {
     const n = fila.shift();
     if (!estado.sorteados.includes(n)) { pendentes.delete(n); continue; }
+    const minha = geracao;
     await animarNumero(n);
+    // Nova rodada durante a animação: o estado já foi limpo, não mexe em nada do número antigo.
+    if (minha !== geracao) continue;
     pendentes.delete(n);
     desenhar();
     if (estado.sorteados.includes(n)) tabuleiro.destacar(n);
@@ -133,14 +155,19 @@ async function animarNumero(n) {
   }
 }
 
+/** Espera `ms`, mas acorda cedo (a cada 100 ms) se a animação foi abortada por uma nova rodada. */
+async function esperarAbortavel(ms, abortada) {
+  for (let restante = ms; restante > 0 && !abortada(); restante -= 100) await esperar(Math.min(100, restante));
+}
+
 async function animarNumeroEtapas(n, abortada) {
   delete document.body.dataset.ocioso;
   numeroGigante.textContent = n;
   destaque.hidden = false;
 
   if (movimentoReduzido) {
-    await esperar(T.exibicao);
-    destaque.hidden = true;
+    await esperarAbortavel(T.exibicao, abortada);
+    if (!abortada()) destaque.hidden = true;
     return;
   }
 
@@ -155,7 +182,7 @@ async function animarNumeroEtapas(n, abortada) {
   ).finished;
 
   // 2) exibição
-  await esperar(T.exibicao);
+  await esperarAbortavel(T.exibicao, abortada);
   if (abortada()) return;
 
   // 3) encolhe e voa até o furo

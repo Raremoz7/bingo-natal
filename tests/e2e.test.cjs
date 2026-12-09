@@ -133,6 +133,120 @@ test('conferir cartela digitada à mão', async () => {
   await c.close();
 });
 
+test('cartela completa pede o nome e a TV comemora com o nome', async () => {
+  await ctl.click('#novaRodada');
+  await tv.waitForTimeout(400);
+  for (const n of [3, 7]) await marcarPeloCampo(n);
+  const c = await contexto.newPage();
+  c.on('pageerror', (e) => erros.push(`conferir2: ${e.message}`));
+  c.on('dialog', (d) => d.accept());
+  await c.setViewportSize({ width: 390, height: 844 });
+  await c.goto(`${BASE}/conferir.html${Q}`);
+  await c.click('#digitar');
+  for (const n of [3, 7]) {
+    await c.fill('#campoAdicionar', String(n));
+    await c.click('#formAdicionar button[type=submit]');
+  }
+  await c.click('#botaoConferir');
+  assert.equal(await c.isVisible('#formVitoria'), true);
+  await c.click('#botaoAnunciar'); // sem nome: não anuncia
+  assert.match(await c.textContent('#msgVitoria'), /nome/i);
+  await c.fill('#campoNome', 'Tia Maria');
+  await c.click('#botaoAnunciar');
+  await tv.waitForSelector('#vitoria:not([hidden])', { timeout: 3000 });
+  assert.equal(await tv.textContent('#vitoriaNome'), 'Tia Maria');
+  await tv.screenshot({ path: 'capturas/vitoria.png' });
+  await tv.waitForSelector('#vitoria[hidden]', { state: 'attached', timeout: 5000 });
+  // nova rodada limpa o anúncio; recarregar a TV não repete a comemoração
+  await tv.reload();
+  await tv.waitForTimeout(300);
+  assert.equal(await tv.isHidden('#vitoria'), true);
+  await c.close();
+});
+
+test('nova rodada fecha a comemoração aberta', async () => {
+  const c = await contexto.newPage();
+  await c.goto(`${BASE}/conferir.html${Q}`);
+  await c.evaluate(async () => {
+    const m = await import('/js/estado.js');
+    await m.anunciarVitoria('Zé');
+  });
+  await tv.waitForSelector('#vitoria:not([hidden])', { timeout: 3000 });
+  await ctl.click('#novaRodada');
+  await tv.waitForSelector('#vitoria[hidden]', { state: 'attached', timeout: 3000 });
+  await c.close();
+});
+
+test('"reduzir movimento": nova rodada não trava a fila de números', async () => {
+  const ctx2 = await navegador.newContext({ viewport: { width: 1920, height: 1080 }, reducedMotion: 'reduce' });
+  const t = await ctx2.newPage();
+  const k = await ctx2.newPage();
+  k.on('dialog', (d) => d.accept());
+  t.on('pageerror', (e) => erros.push(`tv-reduzida: ${e.message}`));
+  await t.goto(`${BASE}/index.html?modo=local`); // sem ?rapido: tempos reais
+  await k.goto(`${BASE}/controle.html?modo=local`);
+  await k.evaluate(() => localStorage.clear());
+  await k.reload();
+  await k.click('.casa[data-n="10"]');
+  await t.waitForSelector('#destaque:not([hidden])', { timeout: 3000 });
+  await k.click('#novaRodada');
+  await k.click('.casa[data-n="10"]'); // mesmo número na rodada nova
+  const t0 = Date.now();
+  await t.waitForFunction(() => document.body.dataset.ocioso === 'sim' && document.querySelector('.casa[data-n="10"].sorteado'), null, { timeout: 12000 });
+  await t.waitForTimeout(100);
+  assert.equal(await t.$$eval('.casa.sorteado', (e) => e.length), 1);
+  await ctx2.close();
+});
+
+test('controle mostra "Salvando…" ao gravar e confirma depois', async () => {
+  const texto = await ctl.evaluate(async () => {
+    const m = document.getElementById('mensagem');
+    document.getElementById('campoNumero').value = '77';
+    document.getElementById('formMarcar').requestSubmit();
+    return m.textContent;
+  });
+  assert.match(texto, /Salvando|marcado/);
+  await ctl.waitForFunction(() => /77 marcado/.test(document.getElementById('mensagem').textContent), null, { timeout: 3000 });
+});
+
+test('convidado com foto cadastrada aparece na TV; sem cadastro, só o nome', async () => {
+  const c = await contexto.newPage();
+  c.on('pageerror', (e) => erros.push(`convidados: ${e.message}`));
+  c.on('dialog', (d) => d.accept());
+  await c.setViewportSize({ width: 390, height: 844 });
+  await c.goto(`${BASE}/convidados.html${Q}`);
+  await c.evaluate(() => localStorage.removeItem('bingo-natal:convidados'));
+  await c.reload();
+  // PNG 2x2 gerado no navegador vira JPEG reduzido pelo cadastro
+  const png = await c.evaluate(() => {
+    const k = document.createElement('canvas'); k.width = k.height = 4;
+    const x = k.getContext('2d'); x.fillStyle = '#c33'; x.fillRect(0, 0, 4, 4);
+    return k.toDataURL('image/png').split(',')[1];
+  });
+  await c.setInputFiles('#arquivoConvidado', { name: 'f.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') });
+  await c.waitForSelector('#previaConvidado:not([hidden])');
+  await c.fill('#campoNomeConvidado', 'Vovó Ana');
+  await c.click('#formConvidado button[type=submit]');
+  await c.waitForSelector('#listaConvidados li');
+  assert.match(await c.textContent('#listaConvidados'), /Vovó Ana/);
+
+  const anunciar = async (nome) => {
+    await ctl.click('#novaRodada');
+    await tv.waitForTimeout(300);
+    await c.evaluate(async (n) => {
+      const m = await import('/js/estado.js');
+      await m.anunciarVitoria(n, await m.fotoDoConvidado(n));
+    }, nome);
+    await tv.waitForSelector('#vitoria:not([hidden])', { timeout: 3000 });
+  };
+  await anunciar('vovo ana'); // acento e caixa não atrapalham
+  assert.equal(await tv.isVisible('#vitoriaFoto'), true);
+  await tv.screenshot({ path: 'capturas/vitoria-foto.png' });
+  await anunciar('Fulano');
+  assert.equal(await tv.isVisible('#vitoriaFoto'), false);
+  await c.close();
+});
+
 test('nenhum erro de JavaScript nas páginas', () => {
   assert.deepEqual(erros, []);
 });

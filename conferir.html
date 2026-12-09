@@ -62,6 +62,15 @@
   <section id="passoResultado" class="passo cartao" hidden>
     <span class="rotulo">Resultado</span>
     <div id="veredito" class="veredito" role="status" aria-live="polite"></div>
+    <form id="formVitoria" class="vitoria-form" autocomplete="off" hidden>
+      <label for="campoNome">Bingo! Quem ganhou?</label>
+      <div class="adicionar">
+        <input id="campoNome" type="text" maxlength="30" placeholder="Nome da pessoa" enterkeyhint="send" list="listaNomes">
+        <datalist id="listaNomes"></datalist>
+        <button id="botaoAnunciar" type="submit" class="botao primario">Anunciar na TV</button>
+      </div>
+      <p id="msgVitoria" class="mensagem" role="status" aria-live="polite"></p>
+    </form>
     <ul id="fichasResultado" class="fichas"></ul>
     <p class="legenda"><span class="ponto saiu"></span>Já saiu <span class="ponto falta"></span>Ainda não saiu</p>
     <p class="dica">O resultado se atualiza sozinho quando sair outro número.</p>
