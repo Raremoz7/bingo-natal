@@ -120,3 +120,53 @@ test('escolherFoto prefere a foto tirada na hora, depois a cadastrada', () => {
   assert.equal(escolherFoto('http://x/y.png', velha), velha);
   assert.equal(escolherFoto(null, null), null);
 });
+
+// ---------- loop da música de vitória ----------
+import { criarLoopMusica } from '../js/loop.js';
+
+function loopFalso() {
+  let t = 0;
+  const timers = new Map();
+  let id = 0;
+  const ciclos = [];
+  const loop = criarLoopMusica({
+    agora: () => t,
+    setTimer: (fn, ms) => { timers.set(++id, { fn, quando: t + ms / 1000 }); return id; },
+    limparTimer: (i) => timers.delete(i),
+    agendarCiclo: (inicio, primeiro) => { ciclos.push({ inicio, primeiro }); return inicio + 10; },
+  });
+  const avancar = (s) => {
+    t += s;
+    for (const [i, x] of [...timers]) if (x.quando <= t) { timers.delete(i); x.fn(); }
+  };
+  return { loop, ciclos, timers, avancar };
+}
+
+test('loop repete o ciclo sem parar, com fanfarra só na 1ª volta', () => {
+  const { loop, ciclos, avancar } = loopFalso();
+  loop.iniciar();
+  assert.equal(ciclos.length, 1);
+  avancar(10); avancar(10);
+  assert.ok(ciclos.length >= 3);
+  assert.deepEqual(ciclos.map((c) => c.primeiro), ciclos.map((_, i) => i === 0));
+});
+
+test('parar cancela o próximo ciclo', () => {
+  const { loop, ciclos, timers, avancar } = loopFalso();
+  loop.iniciar();
+  loop.parar();
+  assert.equal(timers.size, 0);
+  assert.equal(loop.tocando, false);
+  avancar(60);
+  assert.equal(ciclos.length, 1);
+});
+
+test('iniciar de novo não empilha loops', () => {
+  const { loop, ciclos, timers, avancar } = loopFalso();
+  loop.iniciar();
+  loop.iniciar();
+  assert.equal(timers.size, 1);
+  const antes = ciclos.length;
+  avancar(10);
+  assert.equal(ciclos.length, antes + 1); // só um loop avançou
+});

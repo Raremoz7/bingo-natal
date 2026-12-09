@@ -2,6 +2,8 @@
 // (WebAudio, sem arquivos de áudio). Navegadores de TV bloqueiam som até haver uma interação,
 // então o som é "liberado" na primeira tecla/clique e há um botão visível enquanto estiver bloqueado.
 
+import { criarLoopMusica } from './loop.js';
+
 // Jingle Bells (domínio público): [nota MIDI, duração em tempos]
 const REFRAO = [
   [76, 1], [76, 1], [76, 2], [76, 1], [76, 1], [76, 2],
@@ -38,6 +40,7 @@ export function criarCelebracao({ movimentoReduzido = false } = {}) {
       if (ctx.state !== 'running') await ctx.resume();
     } catch { /* sem áudio neste navegador: a animação segue sem som */ }
     atualizarAvisos();
+    if (somLiberado() && !el.hidden && !loop.tocando) tocarMusica();
   }
   // Qualquer interação (clique, toque ou tecla do controle da TV) libera o som.
   for (const tipo of ['pointerdown', 'keydown', 'touchstart', 'click']) {
@@ -69,18 +72,29 @@ export function criarCelebracao({ movimentoReduzido = false } = {}) {
     return t;
   }
 
+  // Fanfarra só na primeira volta; depois o refrão repete até esconder() (ou nova mostrar()).
+  const loop = criarLoopMusica({
+    agora: () => ctx.currentTime,
+    agendarCiclo(inicio, primeiro) {
+      let t = inicio;
+      if (primeiro) t = tocarSequencia(FANFARRA, t, { volume: 0.3 }) + 0.2;
+      return tocarSequencia(REFRAO, t) + 0.8; // pausa curta entre voltas
+    },
+  });
+
   function tocarMusica() {
-    if (!somLiberado()) return;
+    if (!somLiberado()) { el.dataset.musica = 'parada'; return; }
     pararMusica();
     saida = ctx.createGain();
     saida.gain.value = 0.8;
     saida.connect(ctx.destination);
-    const inicio = ctx.currentTime + 0.05;
-    let t = tocarSequencia(FANFARRA, inicio, { volume: 0.3 });
-    tocarSequencia(REFRAO, t + 0.2); // toca uma vez: a tela fica parada para a foto, sem música em loop
+    loop.iniciar();
+    el.dataset.musica = 'tocando';
   }
 
   function pararMusica() {
+    loop.parar();
+    el.dataset.musica = 'parada';
     if (saida && ctx) {
       saida.gain.cancelScheduledValues(ctx.currentTime);
       saida.gain.setTargetAtTime(0, ctx.currentTime, 0.08);
