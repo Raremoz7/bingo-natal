@@ -171,6 +171,36 @@ test('cartela completa pede o nome e a TV comemora com o nome', async () => {
   await c.close();
 });
 
+test('música de vitória toca em loop e para ao fechar, nova rodada e recarregar', async () => {
+  const c = await contexto.newPage();
+  await c.goto(`${BASE}/conferir.html${Q}`);
+  const anunciar = (nome) => c.evaluate(async (n) => {
+    const m = await import('/js/estado.js');
+    await m.anunciarVitoria(n);
+  }, nome);
+  const musica = () => tv.getAttribute('#vitoria', 'data-musica');
+  await tv.click('body'); // libera o som (regra de autoplay)
+  await anunciar('Loop 1');
+  await tv.waitForSelector('#vitoria:not([hidden])', { timeout: 3000 });
+  assert.equal(await musica(), 'tocando');
+  await anunciar('Loop 2'); // reanunciada: continua um loop só
+  await tv.waitForTimeout(300);
+  assert.equal(await musica(), 'tocando');
+  await c.evaluate(async () => (await import('/js/estado.js')).encerrarVitoria()); // Continuar
+  await tv.waitForSelector('#vitoria[hidden]', { state: 'attached', timeout: 3000 });
+  assert.equal(await musica(), 'parada');
+  await anunciar('Loop 3');
+  await tv.waitForSelector('#vitoria:not([hidden])', { timeout: 3000 });
+  assert.equal(await musica(), 'tocando');
+  await ctl.click('#novaRodada'); // nova rodada
+  await tv.waitForSelector('#vitoria[hidden]', { state: 'attached', timeout: 3000 });
+  assert.equal(await musica(), 'parada');
+  await tv.reload(); // recarregar sem vitória ativa: sem música
+  await tv.waitForTimeout(300);
+  assert.notEqual(await musica(), 'tocando');
+  await c.close();
+});
+
 test('nova rodada fecha a comemoração aberta', async () => {
   const c = await contexto.newPage();
   await c.goto(`${BASE}/conferir.html${Q}`);
