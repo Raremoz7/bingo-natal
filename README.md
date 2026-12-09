@@ -1,12 +1,22 @@
 # 🎄 Bingo de Natal da Família
 
+## 🔗 Links rápidos
+
+| Para quê | Link |
+|---|---|
+| 📺 **TV** (deixar aberta durante o jogo) | <https://raremoz7.github.io/bingo-natal/> |
+| 📱 **Controle** (marcar os números pelo celular) | <https://raremoz7.github.io/bingo-natal/controle.html> |
+| 📷 **Conferir cartela** (por foto ou digitando) | <https://raremoz7.github.io/bingo-natal/conferir.html> |
+| 👥 **Cadastro de convidados e fotos** | <https://raremoz7.github.io/bingo-natal/convidados.html> |
+
 Um site para deixar na TV durante o bingo. Ele mostra o tabuleiro de 1 a 100 (20 × 5, ocupando a TV toda) com uma pedra em cada número que já saiu e anima cada número novo. Você marca os números pelo celular.
 
-| Página | Para quê |
+| Arquivo | Para quê |
 |---|---|
 | `index.html` | **TV**: tabuleiro 20×5, animação, último número e os 4 anteriores |
 | `controle.html` | **Celular**: marcar e desmarcar números, desfazer, nova rodada |
 | `conferir.html` | **Celular**: conferir uma cartela por foto ou digitando os números |
+| `convidados.html` | **Celular**: cadastrar convidados e fotos para a comemoração |
 
 > Sem configurar o Firebase, o site funciona em **modo local**: ele só sincroniza abas do mesmo navegador. Serve para testar, mas não para usar TV e celular separados.
 
