@@ -360,3 +360,9 @@ body.tv {
 @media (max-width: 900px), (orientation: portrait), (max-height: 500px) {
   .qr-acompanhe { display: none; }
 }
+
+/* TV aberta num celular: o título encolhe para caber em uma linha (na TV o tamanho não muda). */
+@media (max-width: 900px), (orientation: portrait), (max-height: 500px) {
+  .marca h1 { font-size: clamp(20px, 7vw, 40px); white-space: nowrap; }
+  .marca { min-width: 0; }
+}
