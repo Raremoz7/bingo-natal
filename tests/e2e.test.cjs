@@ -414,6 +414,22 @@ test('telas de celular não rolam na horizontal em 320 px', async () => {
   await p.close();
 });
 
+test('QR da TV some em tela de celular e continua em TV de baixa resolução', async () => {
+  const p = await contexto.newPage();
+  const visivel = async (w, h) => {
+    await p.setViewportSize({ width: w, height: h });
+    await p.goto(`${BASE}/index.html${Q}`);
+    return p.isVisible('#qrAcompanhe');
+  };
+  for (const [w, h] of [[390, 844], [320, 568], [844, 390], [768, 1024]]) {
+    assert.equal(await visivel(w, h), false, `QR visível em ${w}x${h}`);
+  }
+  for (const [w, h] of [[1920, 1080], [1366, 768], [1280, 720]]) {
+    assert.equal(await visivel(w, h), true, `QR sumiu em ${w}x${h}`);
+  }
+  await p.close();
+});
+
 test('nenhum erro de JavaScript nas páginas', () => {
   assert.deepEqual(erros, []);
 });

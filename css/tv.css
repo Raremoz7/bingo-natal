@@ -354,3 +354,9 @@ body.tv {
 }
 .qr-codigo svg { display: block; width: 100%; height: 100%; }
 .qr-acompanhe .rotulo { font-size: 1.3vh; line-height: 1.45; letter-spacing: 0.18em; }
+
+/* O QR é para quem está na sala olhando a TV: em celular (tela estreita, retrato ou deitado) não aparece.
+   TVs de baixa resolução (1280×720, 1366×768) ficam acima desses limites e continuam mostrando o QR. */
+@media (max-width: 900px), (orientation: portrait), (max-height: 500px) {
+  .qr-acompanhe { display: none; }
+}
