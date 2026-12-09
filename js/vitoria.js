@@ -13,7 +13,7 @@ const FANFARRA = [[72, 0.5], [76, 0.5], [79, 0.5], [84, 1.5]];
 const TEMPO = 0.3; // segundos por tempo
 const freq = (midi) => 440 * 2 ** ((midi - 69) / 12);
 
-export function criarCelebracao({ movimentoReduzido = false, rapido = false } = {}) {
+export function criarCelebracao({ movimentoReduzido = false } = {}) {
   const el = document.getElementById('vitoria');
   const nomeEl = document.getElementById('vitoriaNome');
   const fotoEl = document.getElementById('vitoriaFoto');
@@ -22,8 +22,6 @@ export function criarCelebracao({ movimentoReduzido = false, rapido = false } = 
   const canvas = document.getElementById('confete');
   let ctx = null;          // AudioContext (criado na primeira interação)
   let saida = null;        // ganho mestre da música em curso
-  let fimMusica = null;    // temporizador que repete o refrão
-  let fecharEm = null;
   let quadro = 0;
 
   const somLiberado = () => ctx?.state === 'running';
@@ -79,14 +77,10 @@ export function criarCelebracao({ movimentoReduzido = false, rapido = false } = 
     saida.connect(ctx.destination);
     const inicio = ctx.currentTime + 0.05;
     let t = tocarSequencia(FANFARRA, inicio, { volume: 0.3 });
-    t = tocarSequencia(REFRAO, t + 0.2);
-    // repete o refrão enquanto a celebração estiver aberta
-    const proxima = (t - ctx.currentTime) * 1000;
-    fimMusica = setTimeout(() => { if (!el.hidden) tocarMusica(); }, proxima);
+    tocarSequencia(REFRAO, t + 0.2); // toca uma vez: a tela fica parada para a foto, sem música em loop
   }
 
   function pararMusica() {
-    clearTimeout(fimMusica);
     if (saida && ctx) {
       saida.gain.cancelScheduledValues(ctx.currentTime);
       saida.gain.setTargetAtTime(0, ctx.currentTime, 0.08);
@@ -151,22 +145,15 @@ export function criarCelebracao({ movimentoReduzido = false, rapido = false } = 
       );
     }
     tocarMusica();
-    clearTimeout(fecharEm);
-    fecharEm = setTimeout(esconder, rapido ? 1500 : 22000);
   }
 
   function esconder() {
-    clearTimeout(fecharEm);
     cancelAnimationFrame(quadro);
     pararMusica();
     el.hidden = true;
   }
 
-  // Fecha com clique, Enter, Espaço ou Esc (controle remoto da TV).
-  el.addEventListener('click', esconder);
-  addEventListener('keydown', (e) => {
-    if (!el.hidden && ['Enter', ' ', 'Escape'].includes(e.key)) esconder();
-  });
+  // A TV não fecha sozinha nem por clique: só o botão Continuar do celular (ou Nova rodada) encerra.
 
   atualizarAvisos();
   return { mostrar, esconder, liberarSom };

@@ -1,31 +1,10 @@
 // Cadastro de convidados (nome + foto) para a comemoração de vitória na TV.
 import { ouvirConvidados, salvarConvidado, removerConvidado } from './estado.js';
-import { mostrarAvisoDeModo } from './comum.js';
+import { mostrarAvisoDeModo, reduzirFoto } from './comum.js';
 
 const $ = (id) => document.getElementById(id);
-const LADO = 320; // a foto é recortada em quadrado e reduzida: fica leve para o banco
 
 let foto = null; // data URL JPEG da foto escolhida
-
-/** Recorta o centro em quadrado, reduz para LADO×LADO e devolve um JPEG em data URL. */
-function reduzirFoto(arquivo) {
-  return new Promise((ok, falha) => {
-    const url = URL.createObjectURL(arquivo);
-    const img = new Image();
-    img.onload = () => {
-      const lado = Math.min(img.naturalWidth, img.naturalHeight);
-      const c = document.createElement('canvas');
-      c.width = c.height = LADO;
-      c.getContext('2d').drawImage(
-        img, (img.naturalWidth - lado) / 2, (img.naturalHeight - lado) / 2, lado, lado, 0, 0, LADO, LADO,
-      );
-      URL.revokeObjectURL(url);
-      ok(c.toDataURL('image/jpeg', 0.72));
-    };
-    img.onerror = () => { URL.revokeObjectURL(url); falha(new Error('imagem inválida')); };
-    img.src = url;
-  });
-}
 
 function aviso(texto, tipo = 'info') {
   $('msgConvidado').textContent = texto;

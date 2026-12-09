@@ -29,7 +29,7 @@ const pendentes = new Set();  // números já sorteados mas ainda sem pedra (na 
 let animando = false;
 let geracao = 0;              // muda a cada nova rodada para abortar animações em curso
 
-const celebracao = criarCelebracao({ movimentoReduzido, rapido: RAPIDO });
+const celebracao = criarCelebracao({ movimentoReduzido });
 let vitoriaVista;             // id da última vitória já tratada (undefined até o 1º carregamento)
 
 let naFaixa = null;           // números exibidos no topo (null até o 1º desenho)

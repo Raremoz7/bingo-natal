@@ -4,7 +4,7 @@ import {
   validarNumero, normalizarLista, adicionar, remover, desfazer,
   diferenca, ultimos, extrairNumeros, conferir, limiarOtsu,
   limparNome, normalizarVitoria, NOME_MAX,
-  chaveNome, normalizarConvidados, acharConvidado, fotoValida,
+  chaveNome, normalizarConvidados, acharConvidado, fotoValida, escolherFoto,
 } from '../js/logica.js';
 
 test('validarNumero aceita 1..100', () => {
@@ -110,4 +110,13 @@ test('normalizarConvidados ordena e descarta lixo; acharConvidado casa nomes', (
   assert.equal(acharConvidado(lista, 'Ana').foto, null);
   assert.equal(acharConvidado(lista, 'Rui'), null);
   assert.equal(acharConvidado(lista, ''), null);
+});
+
+test('escolherFoto prefere a foto tirada na hora, depois a cadastrada', () => {
+  const nova = 'data:image/jpeg;base64,AAAA';
+  const velha = 'data:image/jpeg;base64,BBBB';
+  assert.equal(escolherFoto(nova, velha), nova);
+  assert.equal(escolherFoto(null, velha), velha);
+  assert.equal(escolherFoto('http://x/y.png', velha), velha);
+  assert.equal(escolherFoto(null, null), null);
 });

@@ -156,7 +156,14 @@ test('cartela completa pede o nome e a TV comemora com o nome', async () => {
   await tv.waitForSelector('#vitoria:not([hidden])', { timeout: 3000 });
   assert.equal(await tv.textContent('#vitoriaNome'), 'Tia Maria');
   await tv.screenshot({ path: 'capturas/vitoria.png' });
-  await tv.waitForSelector('#vitoria[hidden]', { state: 'attached', timeout: 5000 });
+  // a TV fica parada (não fecha sozinha) até alguém apertar Continuar no celular
+  await tv.waitForTimeout(2500);
+  assert.equal(await tv.isVisible('#vitoria'), true);
+  assert.equal(await c.isVisible('#posando'), true);
+  assert.equal(await c.isVisible('#formVitoria'), false);
+  await c.click('#botaoContinuar');
+  await tv.waitForSelector('#vitoria[hidden]', { state: 'attached', timeout: 3000 });
+  assert.equal(await c.isVisible('#posando'), false);
   // nova rodada limpa o anúncio; recarregar a TV não repete a comemoração
   await tv.reload();
   await tv.waitForTimeout(300);
@@ -244,6 +251,41 @@ test('convidado com foto cadastrada aparece na TV; sem cadastro, só o nome', as
   await tv.screenshot({ path: 'capturas/vitoria-foto.png' });
   await anunciar('Fulano');
   assert.equal(await tv.isVisible('#vitoriaFoto'), false);
+  await c.close();
+});
+
+test('foto tirada na hora vai para a TV e é apagada ao continuar', async () => {
+  const c = await contexto.newPage();
+  c.on('pageerror', (e) => erros.push(`foto-na-hora: ${e.message}`));
+  c.on('dialog', (d) => d.accept());
+  await c.setViewportSize({ width: 390, height: 844 });
+  await c.goto(`${BASE}/conferir.html${Q}`);
+  await ctl.click('#novaRodada');
+  await tv.waitForTimeout(300);
+  await c.evaluate(async () => { const m = await import('/js/estado.js'); await m.marcar(5); });
+  await c.click('#digitar');
+  await c.fill('#campoAdicionar', '5');
+  await c.click('#formAdicionar button[type=submit]');
+  await c.click('#botaoConferir');
+  const png = await c.evaluate(() => {
+    const k = document.createElement('canvas'); k.width = k.height = 8;
+    const x = k.getContext('2d'); x.fillStyle = '#36c'; x.fillRect(0, 0, 8, 8);
+    return k.toDataURL('image/png').split(',')[1];
+  });
+  await c.setInputFiles('#arquivoNaHora', { name: 'selfie.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') });
+  await c.waitForSelector('#previaNaHora:not([hidden])');
+  await c.fill('#campoNome', 'Tio Beto');
+  await c.click('#botaoAnunciar');
+  await tv.waitForSelector('#vitoria:not([hidden])', { timeout: 3000 });
+  assert.equal(await tv.isVisible('#vitoriaFoto'), true);
+  assert.match(await tv.getAttribute('#vitoriaFoto', 'src'), /^data:image\/jpeg;base64,/);
+  const guardado = () => c.evaluate(() => JSON.parse(localStorage.getItem('bingo-natal:jogo')).vitoria);
+  assert.ok((await guardado()).foto);
+  await tv.screenshot({ path: 'capturas/vitoria-foto-na-hora.png' });
+  await c.click('#botaoContinuar');
+  await tv.waitForSelector('#vitoria[hidden]', { state: 'attached', timeout: 3000 });
+  assert.equal(await guardado(), null); // foto apagada do banco
+  assert.equal(await c.evaluate(() => JSON.parse(localStorage.getItem('bingo-natal:convidados') || '{}')['x'] ?? null), null);
   await c.close();
 });
 

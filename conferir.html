@@ -69,8 +69,21 @@
         <datalist id="listaNomes"></datalist>
         <button id="botaoAnunciar" type="submit" class="botao primario">Anunciar na TV</button>
       </div>
+      <div class="foto-linha">
+        <img id="previaNaHora" class="avatar" alt="" hidden>
+        <label class="botao" for="arquivoNaHora" id="rotuloNaHora">📷 Tirar foto na hora</label>
+        <button id="tirarFotoRemover" type="button" class="botao" hidden>Remover foto</button>
+        <input id="arquivoNaHora" type="file" accept="image/*" capture="user" hidden>
+      </div>
+      <p class="dica" id="dicaFoto">Sem foto na hora, usa a foto cadastrada (se houver). A foto tirada agora vale só para esta vitória e é apagada ao continuar.</p>
       <p id="msgVitoria" class="mensagem" role="status" aria-live="polite"></p>
     </form>
+    <div id="posando" class="vitoria-form" hidden>
+      <label>🎉 Na TV agora</label>
+      <p>A TV está parada para a foto. Quando terminarem, aperte Continuar: a comemoração sai da tela e a foto tirada na hora é apagada.</p>
+      <button id="botaoContinuar" type="button" class="botao primario largo">Continuar</button>
+      <p id="msgContinuar" class="mensagem" role="status" aria-live="polite"></p>
+    </div>
     <ul id="fichasResultado" class="fichas"></ul>
     <p class="legenda"><span class="ponto saiu"></span>Já saiu <span class="ponto falta"></span>Ainda não saiu</p>
     <p class="dica">O resultado se atualiza sozinho quando sair outro número.</p>
