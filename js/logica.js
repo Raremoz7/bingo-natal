@@ -149,3 +149,51 @@ export function acharConvidado(lista, nome) {
   const k = chaveNome(nome);
   return k ? lista.find((c) => chaveNome(c.nome) === k) ?? null : null;
 }
+
+// ---------- Aviso "Cartela em revisão" na TV ----------
+/** Tempo entre batimentos do celular e quanto a TV espera sem notícia antes de apagar o aviso. */
+export const REVISAO_BATIMENTO_MS = 10000;
+export const REVISAO_VALIDADE_MS = 35000;
+
+/** Mapa { idDoCelular: batimento } vindo do banco; descarta lixo e limita a 10 aparelhos. */
+export function normalizarRevisao(v) {
+  const saida = {};
+  if (!v || typeof v !== 'object') return saida;
+  for (const [id, valor] of Object.entries(v).slice(0, 10)) {
+    if (id && id.length <= 40 && Number.isFinite(valor)) saida[id] = valor;
+  }
+  return saida;
+}
+
+/**
+ * Decide se há cartela em revisão sem depender do relógio do celular (que pode estar adiantado ou atrasado):
+ * a TV marca a hora LOCAL em que viu cada batimento mudar. Sem batimento novo por `validade` ms, o aparelho
+ * é dado como ausente (aba fechada, sem internet). `agora` entra como argumento para permitir teste.
+ */
+export function criarRastreioRevisao(validade = REVISAO_VALIDADE_MS) {
+  const vistos = new Map(); // id -> { valor, em }
+  return {
+    /** Registra o mapa recebido. Devolve em quantos ms o aviso deve ser reavaliado, ou null se não há ninguém. */
+    atualizar(revisao, agora) {
+      const mapa = normalizarRevisao(revisao);
+      for (const id of [...vistos.keys()]) if (!(id in mapa)) vistos.delete(id);
+      for (const [id, valor] of Object.entries(mapa)) {
+        const antes = vistos.get(id);
+        if (!antes || antes.valor !== valor) vistos.set(id, { valor, em: agora });
+      }
+      return this.proximaChecagem(agora);
+    },
+    ativo(agora) {
+      for (const { em } of vistos.values()) if (agora - em < validade) return true;
+      return false;
+    },
+    proximaChecagem(agora) {
+      let resto = null;
+      for (const { em } of vistos.values()) {
+        const r = validade - (agora - em);
+        if (r > 0 && (resto === null || r < resto)) resto = r;
+      }
+      return resto;
+    },
+  };
+}
