@@ -53,6 +53,32 @@ export function criarTabuleiro(container, { tocavel = false, aoTocar, colunas = 
       casa.classList.add(classe);
       setTimeout(() => casa.classList.remove(classe), ms);
     },
+    /**
+     * Animação de nova rodada: as pedras saltam e caem do tabuleiro, em onda da esquerda para a direita.
+     * Ao terminar, o tabuleiro fica sem nenhuma pedra.
+     */
+    async varrer(duracao = 1800) {
+      const pedras = [...casas].filter(([, c]) => c.classList.contains('sorteado'))
+        .map(([n, c]) => [n, c.querySelector('.pedra')]);
+      if (!pedras.length) return;
+      container.classList.add('varrendo');
+      const anims = pedras.map(([n, pedra]) => {
+        const atraso = (((n - MIN) % colunas) / colunas) * duracao * 0.55 + Math.random() * duracao * 0.15;
+        return pedra.animate(
+          [
+            { transform: 'translateY(0) scale(1) rotate(0deg)', opacity: 1 },
+            { transform: 'translateY(-12%) scale(1.3) rotate(-25deg)', opacity: 1, offset: 0.25 },
+            { transform: 'translateY(260%) scale(0.35) rotate(140deg)', opacity: 0 },
+          ],
+          { duration: duracao * 0.3, delay: atraso, easing: 'cubic-bezier(0.5, 0, 0.9, 0.4)', fill: 'both' },
+        );
+      });
+      try { await Promise.all(anims.map((a) => a.finished)); } catch { /* cancelada */ }
+      this.atualizar([]);
+      anims.forEach((a) => a.cancel());
+      void container.offsetWidth; // aplica o estado vazio antes de religar as transições
+      container.classList.remove('varrendo');
+    },
     /** Retângulo do furo na tela (para a animação de voo). */
     posicaoDoFuro(n) { return casas.get(n)?.querySelector('.furo').getBoundingClientRect(); },
   };

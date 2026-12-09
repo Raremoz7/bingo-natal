@@ -9,8 +9,8 @@ const movimentoReduzido = matchMedia('(prefers-reduced-motion: reduce)').matches
 // Durações (ms). A URL aceita ?rapido=1 para testes automatizados.
 const RAPIDO = new URLSearchParams(location.search).has('rapido');
 const T = RAPIDO
-  ? { entrada: 60, exibicao: 100, voo: 80, faixa: 150, topo: 80 }
-  : { entrada: 600, exibicao: 3400, voo: 900, faixa: 2200, topo: 800 };
+  ? { entrada: 60, exibicao: 100, voo: 80, faixa: 150, topo: 80, limpeza: 150 }
+  : { entrada: 600, exibicao: 3400, voo: 900, faixa: 2200, topo: 800, limpeza: 2200 };
 
 const tabuleiro = criarTabuleiro(document.getElementById('tabuleiro'), { colunas: 20, preencher: true });
 const ultimoEl = document.getElementById('ultimo');
@@ -27,6 +27,7 @@ let estado = null;            // último estado recebido { sorteados, rodada }
 const fila = [];              // números esperando animação
 const pendentes = new Set();  // números já sorteados mas ainda sem pedra (na fila ou animando)
 let animando = false;
+let limpando = null;          // promessa da animação de limpeza (nova rodada) em curso
 let geracao = 0;              // muda a cada nova rodada para abortar animações em curso
 
 const celebracao = criarCelebracao({ movimentoReduzido });
@@ -61,7 +62,7 @@ function animarUltimos(antes, agora) {
 }
 
 function desenhar() {
-  if (!estado) return;
+  if (!estado || limpando) return; // durante a limpeza, o tabuleiro ainda mostra as pedras da rodada anterior
   tabuleiro.atualizar(estado.sorteados, pendentes);
   const visiveis = estado.sorteados.filter((n) => !pendentes.has(n));
   const recentes = ultimos(visiveis, 5);
@@ -93,8 +94,7 @@ ouvir((novo) => {
     abortarAnimacao();
     celebracao.esconder();
     vitoriaVista = novo.vitoria?.id ?? null;
-    mostrarFaixa('Nova rodada');
-    desenhar();
+    novaRodadaAnimada(anterior.sorteados);
     return;
   }
 
@@ -125,6 +125,7 @@ async function processarFila() {
   if (animando) return;
   animando = true;
   while (fila.length) {
+    if (limpando) await limpando;
     const n = fila.shift();
     if (!estado.sorteados.includes(n)) { pendentes.delete(n); continue; }
     const minha = geracao;
@@ -209,6 +210,21 @@ async function animarNumeroEtapas(n, abortada) {
   destaque.hidden = true;
   [pedraVoando, fundo, legenda, numeroGigante].forEach((el) => el.getAnimations().forEach((a) => a.cancel()));
 }
+
+// Nova rodada: as pedras saem do tabuleiro (onda) e só então aparece a faixa "Nova rodada".
+async function novaRodadaAnimada(sorteadosAntigos) {
+  tabuleiro.atualizar(sorteadosAntigos);
+  const minha = ++limpezas;
+  limpando = (async () => {
+    if (!movimentoReduzido) await tabuleiro.varrer(T.limpeza);
+  })();
+  await limpando;
+  if (minha !== limpezas) return; // outra nova rodada começou no meio
+  limpando = null;
+  desenhar();
+  mostrarFaixa('Nova rodada');
+}
+let limpezas = 0;
 
 async function mostrarFaixa(texto) {
   document.getElementById('faixaTexto').textContent = texto;
