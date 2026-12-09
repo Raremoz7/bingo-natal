@@ -28,10 +28,12 @@ body.celular {
   margin: 2px 0 0;
   font-family: var(--fonte-titulo);
   font-weight: 500;
-  font-size: 34px;
+  font-size: clamp(22px, 7.4vw, 34px);
   line-height: 1;
+  white-space: nowrap; /* título sempre em uma linha: diminui com a largura da tela */
   color: var(--marfim);
 }
+.cel-topo > div:first-child { min-width: 0; }
 .voltar {
   color: var(--dourado);
   font-size: 13px;
@@ -363,7 +365,6 @@ body.celular {
 /* ---------- Telas pequenas (até ~360 px) e celular deitado ---------- */
 @media (max-width: 380px) {
   body.celular { padding-inline: 12px; }
-  .cel-topo h1 { font-size: 30px; }
   .marcar { gap: 8px; }
   .marcar input { height: 58px; font-size: 26px; }
   .marcar .botao { min-height: 58px; padding: 0 16px; }
@@ -380,3 +381,5 @@ body.celular {
   body.celular { max-width: 720px; }
   .ao-vivo { margin-bottom: 10px; }
 }
+
+.cel-topo .voltar, .cel-topo .conexao { white-space: nowrap; flex: none; }

@@ -430,6 +430,33 @@ test('QR da TV some em tela de celular e continua em TV de baixa resolução', a
   await p.close();
 });
 
+test('título cabe em uma linha em telas de celular e não muda na TV', async () => {
+  const p = await contexto.newPage();
+  const medir = () => p.evaluate(() => {
+    const h = document.querySelector('.cel-topo h1, .marca h1');
+    const linha = parseFloat(getComputedStyle(h).lineHeight) || parseFloat(getComputedStyle(h).fontSize) * 1.2;
+    const faixa = document.createRange(); faixa.selectNodeContents(h); // só o texto (o h1 da TV tem um fio decorativo abaixo)
+    const r = faixa.getBoundingClientRect();
+    return { altura: r.height, linha, direita: r.right, largura: innerWidth, fonte: parseFloat(getComputedStyle(h).fontSize) };
+  });
+  const telas = [[320, 568], [360, 640], [390, 844], [430, 932], [568, 320], [844, 390], [932, 430]];
+  for (const pg of ['assistir', 'controle', 'conferir', 'convidados', 'index']) {
+    for (const [w, h] of telas) {
+      await p.setViewportSize({ width: w, height: h });
+      await p.goto(`${BASE}/${pg}.html${Q}`);
+      await p.evaluate(() => document.fonts.ready);
+      const m = await medir();
+      assert.ok(m.altura <= m.linha * 1.3, `${pg} ${w}x${h}: título em mais de uma linha (${m.altura}px)`);
+      assert.ok(m.direita <= m.largura, `${pg} ${w}x${h}: título estoura a tela`);
+    }
+  }
+  // TV: tamanho inalterado (9.2vh)
+  await p.setViewportSize({ width: 1920, height: 1080 });
+  await p.goto(`${BASE}/index.html${Q}`);
+  assert.equal(Math.round((await medir()).fonte), Math.round(1080 * 0.092));
+  await p.close();
+});
+
 test('nenhum erro de JavaScript nas páginas', () => {
   assert.deepEqual(erros, []);
 });
