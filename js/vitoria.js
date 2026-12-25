@@ -51,21 +51,24 @@ export function criarCelebracao({ movimentoReduzido = false } = {}) {
   function nota(midi, inicio, duracao, volume, tipo = 'triangle') {
     const o = ctx.createOscillator();
     const g = ctx.createGain();
+    const fim = inicio + Math.max(duracao, 0.1);
     o.type = tipo;
     o.frequency.value = freq(midi);
     g.gain.setValueAtTime(0.0001, inicio);
     g.gain.exponentialRampToValueAtTime(volume, inicio + 0.015);
-    g.gain.exponentialRampToValueAtTime(0.0001, inicio + Math.max(duracao, 0.1));
+    g.gain.exponentialRampToValueAtTime(volume * 0.5, inicio + (fim - inicio) * 0.75); // segura o corpo da nota
+    g.gain.exponentialRampToValueAtTime(0.0001, fim);
     o.connect(g).connect(saida);
     o.start(inicio);
     o.stop(inicio + duracao + 0.05);
   }
 
-  function tocarSequencia(seq, inicio, { volume = 0.22, oitava = 0 } = {}) {
+  function tocarSequencia(seq, inicio, { volume = 0.7, oitava = 0 } = {}) {
     let t = inicio;
     for (const [midi, tempos] of seq) {
       const d = tempos * TEMPO;
       nota(midi + oitava, t, d * 0.95, volume);
+      nota(midi - 12 + oitava, t, d * 0.9, volume * 0.45); // oitava de baixo: dá corpo no alto-falante da TV
       nota(midi + 12 + oitava, t, d * 0.6, volume * 0.35, 'sine'); // brilho de sino
       t += d;
     }
@@ -77,7 +80,7 @@ export function criarCelebracao({ movimentoReduzido = false } = {}) {
     agora: () => ctx.currentTime,
     agendarCiclo(inicio, primeiro) {
       let t = inicio;
-      if (primeiro) t = tocarSequencia(FANFARRA, t, { volume: 0.3 }) + 0.2;
+      if (primeiro) t = tocarSequencia(FANFARRA, t, { volume: 0.8 }) + 0.2;
       return tocarSequencia(REFRAO, t) + 0.8; // pausa curta entre voltas
     },
   });
@@ -86,8 +89,15 @@ export function criarCelebracao({ movimentoReduzido = false } = {}) {
     if (!somLiberado()) { el.dataset.musica = 'parada'; return; }
     pararMusica();
     saida = ctx.createGain();
-    saida.gain.value = 0.8;
-    saida.connect(ctx.destination);
+    saida.gain.value = 1;
+    // Compressor: deixa a música bem mais alta sem estourar os picos.
+    const compressor = ctx.createDynamicsCompressor();
+    compressor.threshold.value = -12;
+    compressor.knee.value = 6;
+    compressor.ratio.value = 12;
+    compressor.attack.value = 0.003;
+    compressor.release.value = 0.2;
+    saida.connect(compressor).connect(ctx.destination);
     loop.iniciar();
     el.dataset.musica = 'tocando';
   }

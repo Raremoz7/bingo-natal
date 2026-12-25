@@ -6,7 +6,7 @@
 |---|---|
 | 📺 **TV** (deixar aberta durante o jogo) | <https://raremoz7.github.io/bingo-natal/> |
 | 📱 **Controle** (marcar os números pelo celular) | <https://raremoz7.github.io/bingo-natal/controle.html> |
-| 📷 **Conferir cartela** (por foto ou digitando) | <https://raremoz7.github.io/bingo-natal/conferir.html> |
+| 📷 **Conferir cartela** (pelo número da cartela) | <https://raremoz7.github.io/bingo-natal/conferir.html> |
 | 👥 **Cadastro de convidados e fotos** | <https://raremoz7.github.io/bingo-natal/convidados.html> |
 | 👀 **Acompanhar ao vivo** (só leitura, o QR da TV abre este) | <https://raremoz7.github.io/bingo-natal/assistir.html> |
 
@@ -16,13 +16,13 @@ Um site para deixar na TV durante o bingo. Ele mostra o tabuleiro de 1 a 100 (20
 |---|---|
 | `index.html` | **TV**: tabuleiro 20×5, animação, último número e os 4 anteriores |
 | `controle.html` | **Celular**: marcar e desmarcar números, desfazer, nova rodada |
-| `conferir.html` | **Celular**: conferir uma cartela por foto ou digitando os números |
+| `conferir.html` | **Celular**: conferir uma cartela pelo número impresso |
 | `convidados.html` | **Celular**: cadastrar convidados e fotos para a comemoração |
 | `assistir.html` | **Celular dos convidados**: tabuleiro, último número e vencedor ao vivo, sem nenhum botão de controle |
 
 > Sem configurar o Firebase, o site funciona em **modo local**: ele só sincroniza abas do mesmo navegador. Serve para testar, mas não para usar TV e celular separados.
 
-**QR code na TV:** no cabeçalho da TV há um QR "Acompanhe no celular" que abre `assistir.html`. Ele é gerado no próprio navegador pela biblioteca `qrcode-generator` 2.0.4 (MIT, cópia em `js/vendor/`), sem serviço externo. Na TV aberta pelo GitHub Pages (ou domínio próprio) ele aponta para o endereço onde a TV está; em localhost, IP ou arquivo local aponta para a URL pública (`URL_PUBLICA` em `js/logica.js`). Obs.: como o banco é aberto, a página de acompanhamento esconde os controles mas não impede quem sabe mexer no console do navegador.
+**QR code na TV:** no cabeçalho da TV há um QR "Acompanhe no celular" que abre `assistir.html`. Clique nele para ocupar a tela inteira e clique de novo para voltar. Ele é gerado no próprio navegador pela biblioteca `qrcode-generator` 2.0.4 (MIT, cópia em `js/vendor/`), sem serviço externo. Na TV aberta pelo GitHub Pages (ou domínio próprio) ele aponta para o endereço onde a TV está; em localhost, IP ou arquivo local aponta para a URL pública (`URL_PUBLICA` em `js/logica.js`). Obs.: como o banco é aberto, a página de acompanhamento esconde os controles mas não impede quem sabe mexer no console do navegador.
 
 ---
 
@@ -69,21 +69,18 @@ Um site para deixar na TV durante o bingo. Ele mostra o tabuleiro de 1 a 100 (20
 
 ## Comemoração de vitória
 
-Quando a conferência dá **cartela completa**, `conferir.html` pede o nome de quem ganhou. Ao tocar em **Anunciar na TV**, a TV mostra o nome com confete e uma musiquinha de Natal (Jingle Bells, sintetizada no navegador). Nova rodada fecha a comemoração.
+Quando a conferência dá bingo (cartela cheia, linha, coluna ou diagonal), `conferir.html` mostra a lista de convidados: toque em quem ganhou (ou digite outro nome). Ao tocar em **Anunciar na TV**, a TV mostra o nome com confete e uma musiquinha de Natal (Jingle Bells, sintetizada no navegador). Nova rodada fecha a comemoração.
 
 - **Foto na hora:** ao lado do nome, **Tirar foto na hora** abre a câmera frontal do celular. A foto vale só para aquela vitória (tem prioridade sobre a foto cadastrada) e fica guardada apenas no anúncio da vitória: é apagada ao apertar **Continuar** ou ao iniciar **Nova rodada**. Ela não vai para a lista de convidados.
 - **Posar para a foto:** depois de **Anunciar na TV**, a TV mostra nome, foto e confete e **fica parada** (não fecha sozinha). Quando terminarem a foto, aperte **Continuar** no celular para a comemoração sair da tela.
 - **Som na TV:** navegadores de TV bloqueiam áudio até haver uma interação. Aperte **OK** no controle da TV (ou clique) uma vez antes do jogo, ou use o botão **Ativar som** no canto. Sem isso a comemoração aparece, só sem som.
-- **Fotos:** cadastre antes do jogo em `convidados.html` (botão "Convidados e fotos" no controle). A foto é recortada em quadrado e reduzida no celular. Ao anunciar uma vitória, se o nome digitado (sem diferenciar acento ou maiúsculas) estiver cadastrado, a TV mostra a foto; senão, só o nome. Os cadastros ficam em `/convidados` no Firebase, então as regras do banco precisam permitir esse nó (hoje só `/jogo` é citado).
+- **Fotos:** cadastre antes do jogo em `convidados.html` (botão "Convidados e fotos" no controle). A foto é recortada em quadrado e reduzida no celular. Ao anunciar uma vitória, se o nome tocado ou digitado (sem diferenciar acento ou maiúsculas) estiver cadastrado, a TV mostra a foto; senão, só o nome. Os cadastros ficam em `/convidados` no Firebase, então as regras do banco precisam permitir esse nó (hoje só `/jogo` é citado).
 
-## Conferir cartela por foto — limitações
+## Conferir cartela pelo número
 
-A leitura é feita no próprio celular com [Tesseract.js](https://github.com/naptha/tesseract.js). Na primeira vez ele baixa alguns MB.
+As 54 cartelas impressas estão gravadas em `js/cartelas.js`. Em `conferir.html`, digite o número que aparece embaixo da cartela: a tela mostra na hora se ela está cheia ou se alguma linha, coluna ou diagonal fechou, e o que falta. O resultado se atualiza sozinho quando sai outro número.
 
-- **A leitura não é perfeita.** No teste com uma foto de exemplo (pequena, inclinada, com carimbos), ele acertou 16 dos 24 números, errou 3 e não leu 8. Os números carimbados quase sempre falham.
-- Por isso há sempre a **revisão**: a foto aparece junto com os números lidos, e você remove, corrige ou adiciona o que faltar antes de conferir.
-- Para ler melhor: fotografe uma cartela por vez, de frente, com boa luz, **antes** de carimbar se possível, e enquadrando só a cartela.
-- Também dá para pular a foto e **digitar os números à mão**.
+> Se imprimir um jogo de cartelas **diferente**, `js/cartelas.js` precisa ser trocado, senão a conferência fica errada.
 
 ## Desenvolvimento
 
@@ -98,7 +95,8 @@ Use `?modo=local` em qualquer página para forçar o modo local. Use também `&r
 Estrutura:
 
 ```
-js/logica.js     funções puras (validação, listas, OCR → números, conferência)
+js/logica.js     funções puras (validação, listas, conferência)
+js/cartelas.js   números das 54 cartelas impressas
 js/estado.js     única camada de dados: Firebase ou modo local
 js/tabuleiro.js  tabuleiro compartilhado (20×5 na TV, 10×10 no celular)
 js/tv.js, js/controle.js, js/conferir.js   uma por página

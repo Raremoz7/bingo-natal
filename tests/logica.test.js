@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   validarNumero, normalizarLista, adicionar, remover, desfazer,
-  diferenca, ultimos, extrairNumeros, conferir, limiarOtsu,
+  diferenca, ultimos, analisarCartela,
   limparNome, normalizarVitoria, NOME_MAX,
   chaveNome, normalizarConvidados, normalizarRevisao, criarRastreioRevisao, acharConvidado, fotoValida, escolherFoto, urlDeAcompanhamento, URL_PUBLICA,
 } from '../js/logica.js';
@@ -49,31 +49,6 @@ test('ultimos devolve do mais recente ao mais antigo', () => {
   assert.deepEqual(ultimos([1, 2, 3, 4, 5, 6, 7]), [7, 6, 5, 4, 3]);
   assert.deepEqual(ultimos([9]), [9]);
   assert.deepEqual(ultimos([]), []);
-});
-
-test('extrairNumeros ignora palavras e fora do intervalo', () => {
-  const texto = 'B I N G O\nTORNEIO\n9 28 42 48 65\n10 18 45 50 69\n13 20 BINGO 54 70\n0 200';
-  assert.deepEqual(extrairNumeros(texto), [9, 28, 42, 48, 65, 10, 18, 45, 50, 69, 13, 20, 54, 70]);
-});
-
-test('extrairNumeros separa números grudados e mantém 100', () => {
-  assert.deepEqual(extrairNumeros('2842 100 5'), [28, 42, 100, 5]);
-  assert.deepEqual(extrairNumeros('9 9 9'), [9]);
-  assert.deepEqual(extrairNumeros(''), []);
-});
-
-test('conferir', () => {
-  assert.deepEqual(conferir([1, 2, 3], [3, 1, 50]), { saiu: [1, 3], falta: [2], completa: false });
-  assert.equal(conferir([1, 2], [1, 2]).completa, true);
-  assert.equal(conferir([], [1]).completa, false);
-});
-
-test('limiarOtsu separa dois grupos de tons', () => {
-  const h = new Array(256).fill(0);
-  h[30] = 500;   // tinta
-  h[220] = 1500; // papel
-  const t = limiarOtsu(h);
-  assert.ok(t >= 30 && t < 220, `limiar ${t}`);
 });
 
 test('limparNome tira espaços repetidos e corta no limite', () => {
@@ -213,4 +188,49 @@ test('urlDeAcompanhamento: no Pages usa o endereço da própria TV; em localhost
     assert.equal(urlDeAcompanhamento(local), alvo, local);
   }
   assert.ok(URL_PUBLICA.startsWith('https://') && URL_PUBLICA.endsWith('/'));
+});
+
+// ---------- cartelas impressas ----------
+import { CARTELAS } from '../js/cartelas.js';
+
+const cartela1 = CARTELAS[1];
+
+test('CARTELAS: 54 cartelas com 25 números diferentes de 1 a 100', () => {
+  assert.deepEqual(Object.keys(CARTELAS).map(Number), Array.from({ length: 54 }, (_, i) => i + 1));
+  for (const [id, nums] of Object.entries(CARTELAS)) {
+    assert.equal(nums.length, 25, `cartela ${id}`);
+    assert.equal(new Set(nums).size, 25, `cartela ${id} com repetido`);
+    assert.ok(nums.every((n) => Number.isInteger(n) && n >= 1 && n <= 100), `cartela ${id} fora do intervalo`);
+  }
+  // amostras conferidas com o PDF
+  assert.deepEqual(cartela1.slice(0, 5), [10, 57, 27, 97, 71]);
+  assert.deepEqual(CARTELAS[54].slice(20), [49, 70, 15, 27, 41]);
+});
+
+test('analisarCartela: nada sorteado', () => {
+  const r = analisarCartela(cartela1, []);
+  assert.equal(r.ganhou, false);
+  assert.equal(r.falta.length, 25);
+  assert.equal(r.faixas.length, 12);
+});
+
+test('analisarCartela: linha, coluna e as duas diagonais', () => {
+  const nomes = (s) => analisarCartela(cartela1, s).completas.map((f) => f.nome);
+  assert.deepEqual(nomes([68, 81, 93, 64, 61]), ['Linha 2']);
+  assert.deepEqual(nomes([10, 68, 21, 7, 53]), ['Coluna 1']);
+  assert.deepEqual(nomes([10, 81, 33, 40, 94]), ['Diagonal ↘']);
+  assert.deepEqual(nomes([71, 64, 33, 60, 53]), ['Diagonal ↙']);
+});
+
+test('analisarCartela: quatro de cinco não ganha e diz o que falta', () => {
+  const r = analisarCartela(cartela1, [68, 81, 93, 64]);
+  assert.equal(r.ganhou, false);
+  assert.deepEqual(r.faixas.find((f) => f.nome === 'Linha 2').falta, [61]);
+});
+
+test('analisarCartela: cartela cheia', () => {
+  const r = analisarCartela(cartela1, cartela1);
+  assert.equal(r.cheia, true);
+  assert.equal(r.ganhou, true);
+  assert.equal(r.completas.length, 12);
 });

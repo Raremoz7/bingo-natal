@@ -55,51 +55,28 @@ export function ultimos(lista, k = 5) {
   return lista.slice(-k).reverse();
 }
 
-/** Extrai inteiros únicos de 1 a 100 de um texto de OCR, na ordem em que aparecem. */
-export function extrairNumeros(texto) {
-  const achados = String(texto ?? '').match(/\d+/g) || [];
-  const vistos = new Set();
-  const saida = [];
-  for (const t of achados) {
-    // Valores acima de 100 costumam ser números grudados (ex.: "2842" → 28, 42).
-    const valor = Number(t);
-    const partes = valor <= MAX ? [t] : t.match(/\d{1,2}/g);
-    for (const p of partes) {
-      const n = Number(p);
-      if (n >= MIN && n <= MAX && !vistos.has(n)) {
-        vistos.add(n);
-        saida.push(n);
-      }
-    }
-  }
-  return saida;
-}
+// ---------- Conferência de cartela (grade 5×5, linha por linha) ----------
+const CINCO = [0, 1, 2, 3, 4];
+const FAIXAS = [
+  ...CINCO.map((l) => ({ tipo: 'linha', nome: `Linha ${l + 1}`, casas: CINCO.map((c) => l * 5 + c) })),
+  ...CINCO.map((c) => ({ tipo: 'coluna', nome: `Coluna ${c + 1}`, casas: CINCO.map((l) => l * 5 + c) })),
+  { tipo: 'diagonal', nome: 'Diagonal ↘', casas: CINCO.map((i) => i * 6) },
+  { tipo: 'diagonal', nome: 'Diagonal ↙', casas: CINCO.map((i) => i * 4 + 4) },
+];
 
-/** Confere uma cartela contra os sorteados. */
-export function conferir(cartela, sorteados) {
+/**
+ * Confere os 25 números de uma cartela contra os sorteados.
+ * `faixas` são as 12 formas parciais de ganhar (5 linhas, 5 colunas, 2 diagonais), cada uma com o que falta.
+ */
+export function analisarCartela(numeros, sorteados) {
   const s = new Set(sorteados);
-  const saiu = cartela.filter((n) => s.has(n));
-  const falta = cartela.filter((n) => !s.has(n));
-  return { saiu, falta, completa: cartela.length > 0 && falta.length === 0 };
-}
-
-/** Limiar de Otsu (0–255) para binarizar uma imagem a partir do histograma de 256 tons. */
-export function limiarOtsu(histograma) {
-  let total = 0, soma = 0;
-  for (let t = 0; t < 256; t++) { total += histograma[t]; soma += t * histograma[t]; }
-  let somaFundo = 0, pesoFundo = 0, melhor = -1, limiar = 128;
-  for (let t = 0; t < 256; t++) {
-    pesoFundo += histograma[t];
-    if (!pesoFundo) continue;
-    const pesoFrente = total - pesoFundo;
-    if (!pesoFrente) break;
-    somaFundo += t * histograma[t];
-    const mediaFundo = somaFundo / pesoFundo;
-    const mediaFrente = (soma - somaFundo) / pesoFrente;
-    const variancia = pesoFundo * pesoFrente * (mediaFundo - mediaFrente) ** 2;
-    if (variancia > melhor) { melhor = variancia; limiar = t; }
-  }
-  return limiar;
+  const falta = numeros.filter((n) => !s.has(n));
+  const faixas = FAIXAS.map(({ tipo, nome, casas }) => ({
+    tipo, nome, casas, falta: casas.map((i) => numeros[i]).filter((n) => !s.has(n)),
+  }));
+  const completas = faixas.filter((f) => !f.falta.length);
+  const cheia = falta.length === 0;
+  return { falta, cheia, faixas, completas, ganhou: cheia || completas.length > 0 };
 }
 
 export const NOME_MAX = 30;

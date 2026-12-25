@@ -311,6 +311,17 @@ const urlAcompanhar = urlDeAcompanhamento(location.href);
 desenharQr(document.getElementById('qrCodigo'), urlAcompanhar);
 document.getElementById('qrAcompanhe').title = urlAcompanhar;
 
+// Clique (ou OK no controle) no QR amplia para a tela toda; outro clique, ou Esc, volta.
+const qrGrande = document.getElementById('qrGrande');
+desenharQr(document.getElementById('qrGrandeCodigo'), urlAcompanhar);
+function ampliarQr(abrir) {
+  qrGrande.hidden = !abrir;
+  document.getElementById(abrir ? 'qrGrande' : 'qrAcompanhe').focus({ preventScroll: true });
+}
+document.getElementById('qrAcompanhe').addEventListener('click', () => ampliarQr(true));
+qrGrande.addEventListener('click', () => ampliarQr(false));
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && !qrGrande.hidden) ampliarQr(false); });
+
 iniciarNeve();
 manterTelaLigada();
 mostrarAvisoDeModo();

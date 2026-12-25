@@ -114,44 +114,68 @@ test('nova rodada limpa tudo', async () => {
   assert.equal(await ctl.textContent('#contagem'), '0');
 });
 
-test('conferir cartela digitada à mão', async () => {
-  for (const n of [3, 7, 9]) await marcarPeloCampo(n);
+// Cartela nº 01: linha 2 = 68 81 93 64 61; primeira linha = 10 57 27 97 71.
+async function conferirCartela(p, n) {
+  await p.fill('#campoCartela', String(n));
+  await p.click('#formCartela button[type=submit]');
+}
+
+test('conferir pelo número da cartela, ao vivo: linha completa libera o anúncio', async () => {
+  for (const n of [68, 81, 93, 64]) await marcarPeloCampo(n);
   const c = await contexto.newPage();
   c.on('pageerror', (e) => erros.push(`conferir: ${e.message}`));
   await c.setViewportSize({ width: 390, height: 844 });
   await c.goto(`${BASE}/conferir.html${Q}`);
-  await c.click('#digitar');
-  for (const n of [3, 7, 50]) {
-    await c.fill('#campoAdicionar', String(n));
-    await c.click('#formAdicionar button[type=submit]');
-  }
-  await c.click('#botaoConferir');
-  assert.match(await c.textContent('#veredito'), /Falta 1\s*50/);
-  await marcarPeloCampo(50); // resultado atualiza ao vivo
-  await c.waitForFunction(() => document.querySelector('#veredito').textContent.includes('completa'));
+  await conferirCartela(c, 99);
+  assert.match(await c.textContent('#msgCartela'), /1 a 54/);
+  assert.equal(await c.isHidden('#resultado'), true);
+  await conferirCartela(c, 1);
+  assert.match(await c.textContent('#veredito'), /Ainda não/);
+  assert.match(await c.textContent('#formas'), /Linha\s*falta 61/);
+  assert.equal(await c.locator('#grade span').count(), 25);
+  assert.equal(await c.isHidden('#formVitoria'), true);
+  await marcarPeloCampo(61); // resultado atualiza ao vivo
+  await c.waitForFunction(() => document.querySelector('#veredito').textContent.includes('Bingo'));
+  assert.match(await c.textContent('#veredito'), /Linha 2/);
+  assert.equal(await c.locator('#grade span.premiada').count(), 5);
+  assert.equal(await c.isVisible('#formVitoria'), true);
   await c.screenshot({ path: 'capturas/conferir.png', fullPage: true });
   await c.close();
 });
 
-test('cartela completa pede o nome e a TV comemora com o nome', async () => {
+test('cartela cheia é reconhecida', async () => {
+  await ctl.click('#novaRodada');
+  const c = await contexto.newPage();
+  await c.goto(`${BASE}/conferir.html${Q}`);
+  await c.evaluate(async () => {
+    const { marcar } = await import('/js/estado.js');
+    const { CARTELAS } = await import('/js/cartelas.js');
+    for (const n of CARTELAS[54]) await marcar(n);
+  });
+  await conferirCartela(c, 54);
+  assert.match(await c.textContent('#veredito'), /Cartela cheia/);
+  await c.close();
+});
+
+test('quem ganhou: toca no nome da lista e a TV comemora; Continuar encerra', async () => {
   await ctl.click('#novaRodada');
   await tv.waitForTimeout(400);
-  for (const n of [3, 7]) await marcarPeloCampo(n);
+  for (const n of [10, 57, 27, 97, 71]) await marcarPeloCampo(n);
   const c = await contexto.newPage();
   c.on('pageerror', (e) => erros.push(`conferir2: ${e.message}`));
   c.on('dialog', (d) => d.accept());
   await c.setViewportSize({ width: 390, height: 844 });
   await c.goto(`${BASE}/conferir.html${Q}`);
-  await c.click('#digitar');
-  for (const n of [3, 7]) {
-    await c.fill('#campoAdicionar', String(n));
-    await c.click('#formAdicionar button[type=submit]');
-  }
-  await c.click('#botaoConferir');
-  assert.equal(await c.isVisible('#formVitoria'), true);
+  await c.evaluate(async () => {
+    const { salvarConvidado } = await import('/js/estado.js');
+    for (const nome of ['Tia Maria', 'Babi', 'Rafa']) await salvarConvidado(nome);
+  });
+  await conferirCartela(c, 1);
   await c.click('#botaoAnunciar'); // sem nome: não anuncia
   assert.match(await c.textContent('#msgVitoria'), /nome/i);
-  await c.fill('#campoNome', 'Tia Maria');
+  await c.click('#listaPessoas button[data-nome="Tia Maria"]');
+  assert.equal(await c.textContent('#botaoAnunciar'), 'Anunciar Tia Maria na TV');
+  await c.screenshot({ path: 'capturas/quem-ganhou.png' });
   await c.click('#botaoAnunciar');
   await tv.waitForSelector('#vitoria:not([hidden])', { timeout: 3000 });
   assert.equal(await tv.textContent('#vitoriaNome'), 'Tia Maria');
@@ -164,11 +188,31 @@ test('cartela completa pede o nome e a TV comemora com o nome', async () => {
   await c.click('#botaoContinuar');
   await tv.waitForSelector('#vitoria[hidden]', { state: 'attached', timeout: 3000 });
   assert.equal(await c.isVisible('#posando'), false);
-  // nova rodada limpa o anúncio; recarregar a TV não repete a comemoração
+  // recarregar a TV não repete a comemoração
   await tv.reload();
   await tv.waitForTimeout(300);
   assert.equal(await tv.isHidden('#vitoria'), true);
+  await c.evaluate(() => localStorage.removeItem('bingo-natal:convidados'));
   await c.close();
+});
+
+test('clicar no QR da TV ocupa a tela inteira; clicar de novo volta', async () => {
+  for (const [w, h] of [[1920, 1080], [960, 540]]) {
+    await tv.setViewportSize({ width: w, height: h });
+    assert.equal(await tv.isHidden('#qrGrande'), true);
+    await tv.click('#qrAcompanhe');
+    const r = await tv.locator('#qrGrandeCodigo').boundingBox();
+    assert.ok(r.height >= h * 0.8 && r.y >= 0 && r.y + r.height <= h, `QR ampliado fora de medida em ${w}x${h}`);
+    await tv.screenshot({ path: `capturas/qr-grande-${w}.png` });
+    await tv.click('#qrGrandeCodigo');
+    assert.equal(await tv.isHidden('#qrGrande'), true);
+    assert.equal(await tv.isVisible('#qrAcompanhe'), true);
+  }
+  await tv.keyboard.press('Enter'); // foco voltou ao QR pequeno: OK no controle da TV reabre
+  assert.equal(await tv.isVisible('#qrGrande'), true);
+  await tv.keyboard.press('Escape');
+  assert.equal(await tv.isHidden('#qrGrande'), true);
+  await tv.setViewportSize({ width: 1920, height: 1080 });
 });
 
 test('música de vitória toca em loop e para ao fechar, nova rodada e recarregar', async () => {
@@ -292,11 +336,8 @@ test('foto tirada na hora vai para a TV e é apagada ao continuar', async () => 
   await c.goto(`${BASE}/conferir.html${Q}`);
   await ctl.click('#novaRodada');
   await tv.waitForTimeout(300);
-  await c.evaluate(async () => { const m = await import('/js/estado.js'); await m.marcar(5); });
-  await c.click('#digitar');
-  await c.fill('#campoAdicionar', '5');
-  await c.click('#formAdicionar button[type=submit]');
-  await c.click('#botaoConferir');
+    await c.evaluate(async () => { const m = await import('/js/estado.js'); for (const n of [10, 57, 27, 97, 71]) await m.marcar(n); });
+  await conferirCartela(c, 1);
   const png = await c.evaluate(() => {
     const k = document.createElement('canvas'); k.width = k.height = 8;
     const x = k.getContext('2d'); x.fillStyle = '#36c'; x.fillRect(0, 0, 8, 8);

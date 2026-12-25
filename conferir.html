@@ -21,77 +21,47 @@
     <a id="voltar" class="voltar" href="controle.html">← Controle</a>
   </header>
 
-  <!-- Passo 1: foto ou digitação -->
-  <section id="passoFoto" class="passo cartao">
-    <span class="rotulo">Passo 1</span>
-    <h2>Foto da cartela</h2>
-    <p>Fotografe uma cartela por vez, de frente, com boa luz e sem cortar as bordas.</p>
-    <div class="linha-botoes">
-      <label class="botao primario" for="arquivo">Tirar ou escolher foto</label>
-      <button id="digitar" type="button" class="botao">Digitar à mão</button>
-    </div>
-    <input id="arquivo" type="file" accept="image/*" capture="environment" hidden>
-  </section>
+  <!-- Número impresso embaixo da cartela -->
+  <form id="formCartela" class="marcar" autocomplete="off">
+    <label for="campoCartela" class="sr">Número da cartela</label>
+    <input id="campoCartela" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2"
+           placeholder="Nº da cartela" enterkeyhint="go">
+    <button type="submit" class="botao primario">Conferir</button>
+  </form>
+  <p id="msgCartela" class="mensagem" role="status" aria-live="polite"></p>
 
-  <!-- Passo 2: lendo -->
-  <section id="passoLendo" class="passo cartao" hidden>
-    <span class="rotulo">Passo 2</span>
-    <h2>Lendo os números…</h2>
-    <img id="previa" class="previa" alt="Foto da cartela">
-    <p id="statusLeitura">Preparando leitor (na primeira vez baixa alguns MB)…</p>
-    <progress id="progresso" class="progresso" max="1" value="0"></progress>
-  </section>
+  <div id="posando" class="vitoria-form" hidden>
+    <label>🎉 Na TV agora</label>
+    <p>A TV está parada para a foto. Quando terminarem, aperte Continuar: a comemoração sai da tela e a foto tirada na hora é apagada.</p>
+    <button id="botaoContinuar" type="button" class="botao primario largo">Continuar</button>
+    <p id="msgContinuar" class="mensagem" role="status" aria-live="polite"></p>
+  </div>
 
-  <!-- Passo 3: revisão -->
-  <section id="passoRevisao" class="passo cartao" hidden>
-    <span class="rotulo">Passo 3</span>
-    <h2>Confira os números lidos</h2>
-    <p id="infoLidos"></p>
-    <img id="previaRevisao" class="previa" alt="Foto da cartela" hidden>
-    <p class="dica">Toque num número para corrigir, no × para remover, ou adicione os que faltaram.</p>
-    <ul id="fichasRevisao" class="fichas"></ul>
-    <form id="formAdicionar" class="adicionar" autocomplete="off">
-      <input id="campoAdicionar" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="Adicionar nº">
-      <button type="submit" class="botao">Adicionar</button>
-    </form>
-    <p id="msgRevisao" class="mensagem" role="status"></p>
-    <button id="botaoConferir" type="button" class="botao primario largo">Conferir cartela</button>
-  </section>
-
-  <!-- Passo 4: resultado -->
-  <section id="passoResultado" class="passo cartao" hidden>
-    <span class="rotulo">Resultado</span>
+  <section id="resultado" class="cartao" hidden>
+    <span id="tituloCartela" class="rotulo"></span>
     <div id="veredito" class="veredito" role="status" aria-live="polite"></div>
-    <form id="formVitoria" class="vitoria-form" autocomplete="off" hidden>
-      <label for="campoNome">Bingo! Quem ganhou?</label>
-      <div class="adicionar">
-        <input id="campoNome" type="text" maxlength="30" placeholder="Nome da pessoa" enterkeyhint="send" list="listaNomes">
-        <datalist id="listaNomes"></datalist>
-        <button id="botaoAnunciar" type="submit" class="botao primario">Anunciar na TV</button>
-      </div>
-      <div class="foto-linha">
-        <img id="previaNaHora" class="avatar" alt="" hidden>
-        <label class="botao" for="arquivoNaHora" id="rotuloNaHora">📷 Tirar foto na hora</label>
-        <button id="tirarFotoRemover" type="button" class="botao" hidden>Remover foto</button>
-        <input id="arquivoNaHora" type="file" accept="image/*" capture="user" hidden>
-      </div>
-      <p class="dica" id="dicaFoto">Sem foto na hora, usa a foto cadastrada (se houver). A foto tirada agora vale só para esta vitória e é apagada ao continuar.</p>
-      <p id="msgVitoria" class="mensagem" role="status" aria-live="polite"></p>
-    </form>
-    <div id="posando" class="vitoria-form" hidden>
-      <label>🎉 Na TV agora</label>
-      <p>A TV está parada para a foto. Quando terminarem, aperte Continuar: a comemoração sai da tela e a foto tirada na hora é apagada.</p>
-      <button id="botaoContinuar" type="button" class="botao primario largo">Continuar</button>
-      <p id="msgContinuar" class="mensagem" role="status" aria-live="polite"></p>
-    </div>
-    <ul id="fichasResultado" class="fichas"></ul>
+    <ul id="formas" class="formas"></ul>
+    <div id="grade" class="grade" role="img" aria-label="Cartela"></div>
     <p class="legenda"><span class="ponto saiu"></span>Já saiu <span class="ponto falta"></span>Ainda não saiu</p>
     <p class="dica">O resultado se atualiza sozinho quando sair outro número.</p>
-    <div class="linha-botoes">
-      <button id="editar" type="button" class="botao">Editar números</button>
-      <button id="outra" type="button" class="botao primario">Outra cartela</button>
-    </div>
   </section>
+
+  <form id="formVitoria" class="vitoria-form" autocomplete="off" hidden>
+    <label>Bingo! Quem ganhou?</label>
+    <div class="foto-linha">
+      <img id="previaNaHora" class="avatar" alt="" hidden>
+      <label class="botao" for="arquivoNaHora" id="rotuloNaHora">📷 Tirar foto na hora</label>
+      <button id="tirarFotoRemover" type="button" class="botao" hidden>Remover foto</button>
+      <input id="arquivoNaHora" type="file" accept="image/*" capture="user" hidden>
+    </div>
+    <p class="dica" id="dicaFoto">Sem foto na hora, usa a foto cadastrada (se houver). A foto tirada agora vale só para esta vitória e é apagada ao continuar.</p>
+    <ul id="listaPessoas" class="pessoas" aria-label="Toque em quem ganhou"></ul>
+    <input id="campoNome" class="campo-texto" type="text" maxlength="30" placeholder="Outra pessoa (digite o nome)" enterkeyhint="send">
+    <div class="anunciar-fixo">
+      <p id="msgVitoria" class="mensagem" role="status" aria-live="polite"></p>
+      <button id="botaoAnunciar" type="submit" class="botao primario largo">Anunciar na TV</button>
+    </div>
+  </form>
 
   <script type="module" src="js/conferir.js"></script>
 </body>
