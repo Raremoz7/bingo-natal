@@ -257,13 +257,6 @@ body.tv {
 .botao-tela-cheia:hover { opacity: 1; }
 :fullscreen .botao-tela-cheia { display: none; }
 
-/* Telas em retrato (ex.: abrindo a TV no celular para testar) */
-@media (max-aspect-ratio: 1/1) {
-  body.tv { height: auto; min-height: 100vh; overflow: auto; }
-  .tv-topo { flex-direction: column; height: auto; gap: 2vh; }
-  .tv-corpo { height: 60vh; flex: none; }
-}
-
 /* ---------- Vitória ---------- */
 .vitoria {
   position: fixed;
@@ -395,4 +388,111 @@ body.tv {
 @media (max-width: 900px), (orientation: portrait), (max-height: 500px) {
   .marca h1 { font-size: clamp(20px, 7vw, 40px); white-space: nowrap; }
   .marca { min-width: 0; }
+}
+
+/* ==========================================================================
+   Celular. Nada daqui vale para a TV (deitada e com mais de 500 px de altura).
+   ========================================================================== */
+
+/* ----- Em pé: tudo numa tela só, tabuleiro 10×10 (ver tv.js) ----- */
+@media (orientation: portrait) {
+  body.tv {
+    height: 100vh;
+    height: 100dvh; /* desconta as barras do navegador */
+    padding:
+      calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right))
+      calc(56px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));
+  }
+  .tv-topo { flex-direction: column; flex: none; height: auto; gap: 10px; padding: 0 0 10px; }
+  .marca { align-items: center; gap: 2px; text-align: center; }
+  .marca .rotulo { font-size: 10px; }
+  .marca h1::after { display: none; }
+  .marca .conexao { font-size: 12px; }
+
+  .selo-revisao { position: static; transform: none; gap: 8px; padding: 6px 14px; border-width: 2px; font-size: 13px; }
+  .selo-ponto { width: 10px; height: 10px; }
+
+  .ultimos-area { justify-content: center; gap: 3vw; width: 100%; }
+  .ultimo-bloco, .anteriores-bloco { gap: 8px; }
+  .ultimos-area .rotulo { font-size: 10px; }
+  .ultimo { width: clamp(72px, 23vw, 120px); height: clamp(72px, 23vw, 120px); }
+  .ultimo span { font-size: clamp(38px, 12vw, 62px); }
+  .separador { height: 56px; }
+  .anteriores { gap: 2vw; }
+  .anteriores li { width: clamp(38px, 12vw, 68px); height: clamp(38px, 12vw, 68px); font-size: clamp(17px, 5.2vw, 30px); }
+
+  .tv-corpo { padding: 5px; }
+  .preencher .grade { border-radius: 12px; box-shadow: 0 0 0 4px var(--placa-2), 0 0 0 5px var(--dourado-fio); }
+  .preencher .numero { font-size: min(4.6cqw, 3.8cqh); }
+  .preencher .furo { width: min(5.6cqw, 4.6cqh); }
+  .preencher .casa.acabou-de-sair::after { inset: 2px; border-radius: 6px; }
+
+  .destaque-legenda { top: 17vh; width: 80vw; }
+  .destaque-legenda .rotulo { font-size: 13px; }
+  .pedra-voando { --tam: min(68vw, 46vh); }
+
+  .faixa { min-width: 0; width: 86vw; gap: 14px; padding: 32px 16px; }
+  .faixa .rotulo { font-size: 12px; }
+  .faixa strong { font-size: 12vw; white-space: nowrap; }
+
+  .vitoria-bingo { font-size: 18vw; letter-spacing: 0.12em; }
+  .vitoria .ornamento { width: 70vw; }
+  .vitoria-foto { width: min(60vw, 30vh); height: min(60vw, 30vh); }
+  .vitoria-sub { font-size: 5.5vw; }
+  .vitoria-aviso { padding: 0 16px; font-size: 13px; }
+
+  .botao-som { left: calc(12px + env(safe-area-inset-left)); bottom: calc(10px + env(safe-area-inset-bottom)); padding: 9px 14px; font-size: 13px; }
+  .botao-tela-cheia { right: calc(12px + env(safe-area-inset-right)); bottom: calc(10px + env(safe-area-inset-bottom)); opacity: 0.7; }
+}
+
+/* ----- Celular deitado: 20×5, cabeçalho baixo e botões no cabeçalho (fora do tabuleiro) ----- */
+@media (orientation: landscape) and (max-height: 500px) {
+  body.tv {
+    height: 100vh;
+    height: 100dvh;
+    padding:
+      8px calc(10px + env(safe-area-inset-right))
+      calc(10px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left));
+  }
+  .tv-topo { flex: none; height: auto; padding: 0 4px 10px; }
+  .marca { gap: 2px; }
+  .marca .rotulo { font-size: 9px; }
+  .marca h1 { font-size: 26px; }
+  .marca h1::after { display: none; }
+  .marca .conexao { font-size: 11px; }
+  .ultimos-area { gap: 12px; }
+  .ultimo-bloco, .anteriores-bloco { gap: 4px; }
+  .ultimos-area .rotulo { font-size: 9px; }
+  .ultimo { width: 50px; height: 50px; }
+  .ultimo span { font-size: 27px; }
+  .separador { height: 44px; }
+  .anteriores { gap: 7px; }
+  .anteriores li { width: 36px; height: 36px; font-size: 15px; }
+  .tv-corpo { padding: 5px; }
+  .preencher .grade { border-radius: 12px; box-shadow: 0 0 0 4px var(--placa-2), 0 0 0 5px var(--dourado-fio); }
+  .preencher .numero { font-size: min(2.05cqw, 8cqh); }
+  .preencher .furo { width: min(2.75cqw, 9cqh); }
+  .preencher .casa.acabou-de-sair::after { inset: 2px; border-radius: 6px; }
+
+  /* selo e botões no vão entre o título e os últimos números */
+  .selo-revisao { top: 8px; left: calc(188px + env(safe-area-inset-left)); transform: none; padding: 4px 10px; border-width: 2px; font-size: 11px; }
+  .selo-ponto { width: 8px; height: 8px; }
+  .botao-som { top: 40px; bottom: auto; left: calc(188px + env(safe-area-inset-left)); padding: 5px 12px; font-size: 11px; }
+  .botao-tela-cheia { top: 36px; bottom: auto; right: auto; left: calc(304px + env(safe-area-inset-left)); width: 30px; height: 30px; opacity: 0.7; }
+
+  .destaque-legenda { display: none; } /* a bola já ocupa a altura toda */
+}
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 620px) {
+  .marca .rotulo { display: none; }
+  .marca h1 { font-size: 20px; }
+  .selo-revisao, .botao-som { left: calc(132px + env(safe-area-inset-left)); font-size: 9px; }
+  .botao-tela-cheia { left: calc(232px + env(safe-area-inset-left)); }
+  .ultimos-area { gap: 8px; }
+  .anteriores { gap: 4px; }
+  .anteriores li { width: 30px; height: 30px; font-size: 13px; }
+}
+
+/* Celular: sem o desfoque de fundo, que pesa em aparelho simples durante a animação do número. */
+@media (orientation: portrait), (max-height: 500px) {
+  .destaque-fundo { backdrop-filter: none; }
 }

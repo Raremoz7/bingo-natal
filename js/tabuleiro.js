@@ -4,7 +4,6 @@ import { MIN, MAX } from './logica.js';
 
 export function criarTabuleiro(container, { tocavel = false, aoTocar, colunas = 10, preencher = false } = {}) {
   const total = MAX - MIN + 1;
-  const linhas = Math.ceil(total / colunas);
   // O container define a largura (unidades cqw); a .grade interna é a placa.
   container.classList.add('tabuleiro');
   if (tocavel) container.classList.add('tocavel');
@@ -12,8 +11,6 @@ export function criarTabuleiro(container, { tocavel = false, aoTocar, colunas = 
   container.innerHTML = '';
   const grade = document.createElement('div');
   grade.className = 'grade';
-  grade.style.setProperty('--colunas', colunas);
-  grade.style.setProperty('--linhas', linhas);
   container.appendChild(grade);
   const casas = new Map();
 
@@ -21,9 +18,6 @@ export function criarTabuleiro(container, { tocavel = false, aoTocar, colunas = 
     const casa = document.createElement(tocavel ? 'button' : 'div');
     const i = n - MIN;
     casa.className = 'casa';
-    if ((i + 1) % colunas === 0) casa.classList.add('fim-linha');
-    if (colunas % 2 === 0 && (i + 1) % colunas === colunas / 2) casa.classList.add('meio-linha');
-    if (Math.floor(i / colunas) === linhas - 1) casa.classList.add('ultima-linha');
     casa.dataset.n = n;
     if (tocavel) {
       casa.type = 'button';
@@ -35,7 +29,23 @@ export function criarTabuleiro(container, { tocavel = false, aoTocar, colunas = 
     casas.set(n, casa);
   }
 
+  // Define o número de colunas: variáveis da grade e os fios de cada casa.
+  function formatar(novas) {
+    colunas = novas;
+    const linhas = Math.ceil(total / colunas);
+    grade.style.setProperty('--colunas', colunas);
+    grade.style.setProperty('--linhas', linhas);
+    for (const [n, casa] of casas) {
+      const i = n - MIN;
+      casa.classList.toggle('fim-linha', (i + 1) % colunas === 0);
+      casa.classList.toggle('meio-linha', colunas % 2 === 0 && (i + 1) % colunas === colunas / 2);
+      casa.classList.toggle('ultima-linha', Math.floor(i / colunas) === linhas - 1);
+    }
+  }
+  formatar(colunas);
+
   return {
+    formatar,
     /** Põe pedra em todos os números da lista e tira dos demais. `exceto` fica sem pedra (aguardando animação). */
     atualizar(sorteados, exceto = new Set()) {
       const s = new Set(sorteados);
