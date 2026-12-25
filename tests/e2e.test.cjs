@@ -498,6 +498,31 @@ test('título cabe em uma linha em telas de celular e não muda na TV', async ()
   await p.close();
 });
 
+test('celular: TV em pé vira 10×10 e cabe na tela; deitada volta a 20×5; acompanhamento tem 10 colunas', async () => {
+  const p = await contexto.newPage();
+  p.on('pageerror', (e) => erros.push(`celular: ${e.message}`));
+  const colunas = (sel) => p.$eval(sel, (g) => getComputedStyle(g).gridTemplateColumns.split(' ').length);
+  for (const [w, h] of [[320, 568], [390, 844]]) {
+    await p.setViewportSize({ width: w, height: h });
+    await p.goto(`${BASE}/index.html${Q}`);
+    assert.equal(await colunas('#tabuleiro .grade'), 10);
+    const m = await p.evaluate(() => ({
+      largura: document.documentElement.scrollWidth, altura: document.documentElement.scrollHeight,
+      base: document.getElementById('tabuleiro').getBoundingClientRect().bottom,
+      botao: document.getElementById('ativarSom').getBoundingClientRect().top,
+    }));
+    assert.ok(m.largura <= w && m.altura <= h, `${w}x${h}: a página rola (${m.largura}x${m.altura})`);
+    assert.ok(m.base <= m.botao, `${w}x${h}: botão de som sobre o tabuleiro`);
+  }
+  await p.setViewportSize({ width: 844, height: 390 }); // girou o aparelho
+  await p.waitForFunction(() => getComputedStyle(document.querySelector('#tabuleiro .grade')).gridTemplateColumns.split(' ').length === 20);
+  assert.equal(await p.locator('.casa.fim-linha').count(), 5);
+  await p.setViewportSize({ width: 390, height: 844 });
+  await p.goto(`${BASE}/assistir.html${Q}`);
+  assert.equal(await colunas('#tabuleiro .grade'), 10);
+  await p.close();
+});
+
 test('nenhum erro de JavaScript nas páginas', () => {
   assert.deepEqual(erros, []);
 });

@@ -157,7 +157,10 @@ export function criarCelebracao({ movimentoReduzido = false } = {}) {
     if (foto) fotoEl.src = foto;
     // Ajusta o tamanho para o nome caber na largura da tela.
     el.classList.toggle('com-foto', Boolean(foto));
-    nomeEl.style.fontSize = `${Math.min(foto ? 11 : 16, 280 / Math.max(nome.length, 8))}vh`;
+    const letras = Math.max(nome.length, 8);
+    nomeEl.style.fontSize = matchMedia('(orientation: portrait)').matches
+      ? `${Math.min(foto ? 15 : 19, 170 / letras)}vw` // em pé, quem limita é a largura
+      : `${Math.min(foto ? 11 : 16, 280 / letras)}vh`;
     el.hidden = false;
     atualizarAvisos();
     cancelAnimationFrame(quadro);

@@ -12,7 +12,11 @@ const T = RAPIDO
   ? { entrada: 60, exibicao: 100, voo: 80, faixa: 150, topo: 80, limpeza: 150 }
   : { entrada: 600, exibicao: 3400, voo: 900, faixa: 2200, topo: 800, limpeza: 2200 };
 
-const tabuleiro = criarTabuleiro(document.getElementById('tabuleiro'), { colunas: 20, preencher: true });
+// Celular em pé: 10×10 (números grandes). TV e telas deitadas: 20×5.
+const emPe = matchMedia('(orientation: portrait)');
+const colunasDaTela = () => (emPe.matches ? 10 : 20);
+const tabuleiro = criarTabuleiro(document.getElementById('tabuleiro'), { colunas: colunasDaTela(), preencher: true });
+emPe.addEventListener('change', () => tabuleiro.formatar(colunasDaTela()));
 const ultimoEl = document.getElementById('ultimo');
 const anterioresEl = document.getElementById('anteriores');
 const destaque = document.getElementById('destaque');
@@ -301,6 +305,8 @@ async function manterTelaLigada() {
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && (!travaTela || travaTela.released)) manterTelaLigada();
 });
+// iPhone não tem tela cheia para páginas: não mostra um botão que não faz nada.
+if (!document.documentElement.requestFullscreen) document.getElementById('telaCheia').hidden = true;
 document.getElementById('telaCheia').addEventListener('click', async () => {
   try { await document.documentElement.requestFullscreen(); } catch { /* ignora */ }
   manterTelaLigada();

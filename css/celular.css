@@ -164,8 +164,8 @@ body.celular {
 .formas li span { text-align: right; font-variant-numeric: tabular-nums; }
 .formas li.ok { border-color: rgba(63, 174, 122, 0.6); background: rgba(63, 174, 122, 0.16); color: #d9f7e8; }
 
-.grade { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin: 14px auto; max-width: 360px; }
-.grade span {
+.cartela-grade { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin: 14px auto; max-width: 360px; }
+.cartela-grade span {
   display: grid;
   place-items: center;
   aspect-ratio: 1;
@@ -175,9 +175,9 @@ body.celular {
   font-size: 18px;
   font-variant-numeric: tabular-nums;
 }
-.grade .saiu { border-color: rgba(63, 174, 122, 0.6); background: rgba(63, 174, 122, 0.2); color: #bff0d6; }
-.grade .falta { border-color: rgba(224, 72, 92, 0.6); background: rgba(163, 22, 43, 0.25); color: #ffc9d0; }
-.grade .premiada { border-color: var(--dourado-claro); background: var(--dourado); color: #1c140c; }
+.cartela-grade .saiu { border-color: rgba(63, 174, 122, 0.6); background: rgba(63, 174, 122, 0.2); color: #bff0d6; }
+.cartela-grade .falta { border-color: rgba(224, 72, 92, 0.6); background: rgba(163, 22, 43, 0.25); color: #ffc9d0; }
+.cartela-grade .premiada { border-color: var(--dourado-claro); background: var(--dourado); color: #1c140c; }
 
 .veredito {
   display: flex;
@@ -347,7 +347,7 @@ body.celular {
   .marcar .botao { min-height: 58px; padding: 0 16px; }
   .cartao { padding: 14px; }
   .veredito strong { font-size: 28px; }
-  .grade span { font-size: 16px; }
+  .cartela-grade span { font-size: 16px; }
   .acoes { gap: 8px; }
   .botao { padding: 0 12px; font-size: 14px; }
 }
